@@ -2,6 +2,20 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## v3.13.0 - 2026-11-28
+#### Features
+- (**just**) add doctor recipe to report missing tools - (9ebe501) - dcog989
+#### Bug Fixes
+- (**just**) hint to run init when node_modules is missing - (67f45bf) - dcog989
+#### Continuous Integration
+- (**deploy**) build and deploy in separate jobs so reruns do not duplicate the pages artifact - (96e9e70) - dcog989
+- align CI, release and build tooling with scaffold - (2421f31) - dcog989
+#### Miscellaneous Chores
+- (**deps**) bump taiki-e/install-action from 2.90.5 to 2.90.8 - (cf04624) - dependabot[bot]
+- updates - (b9cb961) - dcog989
+
+- - -
+
 ## v3.12.1 - 2026-11-27
 #### Bug Fixes
 - (**contrast**) keep invert buttons legible on the current color - (fbd2f19) - dcog989
