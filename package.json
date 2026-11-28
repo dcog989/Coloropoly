@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@colordx/core": "^7.5.0",
-    "@lucide/svelte": "^1.82.0",
+    "@lucide/svelte": "^1.83.0",
     "color-name-list": "^14.86.0"
   },
   "devDependencies": {
