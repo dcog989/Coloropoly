@@ -3,6 +3,14 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v3.13.1 - 2026-11-28
+#### Bug Fixes
+- (**ci**) install just in the workflow lint job - (d15ca14) - dcog989
+#### Documentation
+- refine changelog header - (eacaeda) - dcog989
+
+- - -
+
 ## v3.13.0 - 2026-11-28
 #### Features
 - (**just**) add doctor recipe to report missing tools - (9ebe501) - dcog989
