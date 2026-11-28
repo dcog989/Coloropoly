@@ -70,6 +70,22 @@ dev:
     bun run dev
 
 #----------------------------------------------------------------------
+# Report which tools the recipes need are missing.
+doctor:
+    #!/bin/sh
+    set -u
+    missing=0
+    for tool in git bun cog actionlint zizmor; do
+        if command -v "$tool" >/dev/null 2>&1; then
+            printf 'ok      %s\n' "$tool"
+        else
+            printf 'MISSING %s\n' "$tool"
+            missing=1
+        fi
+    done
+    exit "$missing"
+
+#----------------------------------------------------------------------
 # Rewrite formatting and lint fixes.
 format:
     bunx biome check --write .
