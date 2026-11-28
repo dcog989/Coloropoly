@@ -34,7 +34,11 @@ changelog at:
 
 #----------------------------------------------------------------------
 # Everything CI checks, plus workflow lint.
-check: check-release workflows
+check:
+    #!/bin/sh
+    [ -d node_modules ] || { echo "dependencies are not installed: run 'just init'" >&2; exit 1; }
+    just check-release
+    just workflows
 
 #----------------------------------------------------------------------
 # Lint, format check, tests with coverage and build.
