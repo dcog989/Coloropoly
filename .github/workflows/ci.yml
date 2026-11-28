@@ -2,10 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
-    tags: ["v*"]
+    branches: ["main"]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -16,42 +14,63 @@ concurrency:
 
 jobs:
   check:
+    name: Lint, format, test and build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-
-      - name: Install cocogitto
-        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c
+          persist-credentials: false
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
-          tool: cocogitto
-
+          tool: just,cocogitto
       - name: Check conventional commits (PR)
         if: github.event_name == 'pull_request'
-        run: cog check "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
-
+        env:
+          RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+        run: just commits "$RANGE"
       # A tag push has an all-zero "before", so there is no range to check.
       - name: Check conventional commits (push)
         if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
-        run: cog check "${{ github.event.before }}..${{ github.event.after }}"
-
-      - name: Setup bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-
-      - name: Install frontend dependencies
-        run: bun install --frozen-lockfile
-
+        env:
+          RANGE: ${{ github.event.before }}..${{ github.event.after }}
+        run: just commits "$RANGE"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Install dependencies
+        run: |
+          if [ -f bun.lock ] || [ -f bun.lockb ]; then
+            bun install --frozen-lockfile
+          else
+            bun install
+          fi
       - name: Audit dependencies
-        run: bun run audit
-
-      # Includes the coverage run, so there is only one test pass per push.
+        run: just audit
       - name: Check
-        run: bun run check
-
+        run: just check-release
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
         with:
           files: ./coverage/lcov.info
           fail_ci_if_error: false
+
+  workflows:
+    name: Workflow lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: stable
+      - name: Install actionlint
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: zizmor
+      - name: Lint workflows
+        run: just workflows

@@ -8,16 +8,13 @@ tag_prefix = "v"
 pre_bump_hooks = [
   "./scripts/release_guard.sh",
   "cog check --from-latest-tag",
-  "bun run audit",
-  "bun run check",
+  "just audit",
+  "just check",
   "./scripts/sync_version.sh {{version}}",
 ]
 
-post_bump_hooks = [
-  "git push",
-  "git push origin {{version_tag}}",
-  "gh release create {{version_tag}} CHANGELOG.md --notes \"$(cog changelog --at {{version_tag}})\"",
-]
+# The tag push runs the Release workflow, which publishes the GitHub release.
+post_bump_hooks = ["git push", "git push origin {{version_tag}}"]
 
 [changelog]
 path = "CHANGELOG.md"

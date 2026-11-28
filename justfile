@@ -1,78 +1,127 @@
-# Verify the repo: the same checks CI runs (CI also runs the audit and the commit check).
+# --- just conventions ---------------------------------------------------------------
+# - One runner per repo: no Makefile; scripts stay in package.json/Cargo.toml; CI calls `just`, never the tool underneath.
+# - Same recipe names everywhere; add a recipe instead of typing the raw tool.
+# - Stages exist where the project has them; a missing stage is exempt, lint and format never.
+# - `install` is the only `sudo` recipe. Optional: dev, run, package, clean, update, release.
+# - check mirrors CI, lockfiles included (`cargo test --locked`, `bun install --frozen-lockfile`); jobs may narrow it to `just lint` / `just test`.
+# - Forwarding recipes are one body line, never the script body; cross-directory work lives here, not in a `package.json` script that `cd`s away.
+# - Recipes hold only unguessable knowledge: flags, ordering, env vars, install prefixes, tool versions; not a `cargo build` alias.
+# - POSIX `sh` unless fish is needed; no secrets, no network in `check`, no system mutation outside `install`.
+# - No recipe installs or downloads tools: call them from PATH; CI pins and installs them.
+# - CI jobs that lack a tool narrow `check`, never add an install step to a recipe.
+# - Hooks pass file lists to `*-staged` and argument recipes.
+# - Edit this header in `~/Projects/.scaffold/template/justfile.jinja` first, then the repos.
+# --- end just conventions -----------------------------------------------------------
+
+#----------------------------------------------------------------------
+# Verify the repo: everything CI checks, plus workflow lint.
 default: check
 
-# Full check: Biome + typecheck + test with coverage + build.
-check:
-    bun run check
-
+#----------------------------------------------------------------------
 # Dependency advisories, with the same ignores CI uses.
 audit:
     bun run audit
 
-# Linter alone.
-lint:
-    bunx biome check .
-
-# Rewrite formatting and lint fixes.
-format:
-    bunx biome check --write .
-
-# Test suite.
-test:
-    bun run test
-
+#----------------------------------------------------------------------
 # Production build.
 build:
     bun run build
 
-# Hot-reloading dev server.
-dev:
-    bun run dev
+#----------------------------------------------------------------------
+# Print the changelog for a tag (`just changelog v1.2.3`).
+changelog at:
+    cog changelog --at {{ at }}
 
+#----------------------------------------------------------------------
+# Everything CI checks, plus workflow lint.
+check: check-release workflows
+
+#----------------------------------------------------------------------
+# Lint, format check, tests with coverage and build.
+check-release: lint format-check coverage build
+
+#----------------------------------------------------------------------
 # Remove build output and dependencies.
 clean:
     bun run clean
 
-# Refresh dependencies to their latest allowed versions.
-update:
-    bun run update
+#----------------------------------------------------------------------
+# Verify a commit message file, as the commit-msg hook passes it.
+commit-check file *args:
+    cog verify --file {{ file }} {{ args }}
 
-# package.json script: changelog.
-changelog:
-    bun run changelog
+#----------------------------------------------------------------------
+# Verify commit messages in a range (`just commits origin/main..HEAD`).
+commits range="origin/main..HEAD":
+    cog check {{ range }}
 
-# package.json script: fix.
-fix:
-    bun run fix
-
-# package.json script: preview.
-preview:
-    bun run preview
-
-# package.json script: release.
-release:
-    bun run release
-
-# package.json script: test:coverage.
+#----------------------------------------------------------------------
+# Tests with coverage (80% floor).
 coverage:
     bun run test:coverage
 
-# package.json script: test:watch.
+#----------------------------------------------------------------------
+# Hot-reloading dev server.
+dev:
+    bun run dev
+
+#----------------------------------------------------------------------
+# Rewrite formatting and lint fixes.
+format:
+    bunx biome check --write .
+
+#----------------------------------------------------------------------
+# Fail if anything needs formatting.
+format-check:
+    bunx biome format .
+
+#----------------------------------------------------------------------
+# Biome over a file list, as the pre-commit hook passes it.
+format-staged *files:
+    bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {{ files }}
+
+#----------------------------------------------------------------------
+# Install dependencies from bun.lock.
+init:
+    bun install
+
+#----------------------------------------------------------------------
+# Biome lint.
+lint:
+    bunx biome lint .
+
+#----------------------------------------------------------------------
+# Preview the build.
+preview:
+    bun run preview
+
+#----------------------------------------------------------------------
+# Bump, commit, tag and push the version from conventional commits.
+release:
+    cog bump --auto
+
+#----------------------------------------------------------------------
+# Test suite.
+test:
+    bun run test
+
+#----------------------------------------------------------------------
+# Test suite with reload.
 test-watch:
     bun run test:watch
 
-# package.json script: typecheck.
+#----------------------------------------------------------------------
+# svelte-check and `bun --check`.
 typecheck:
     bun run typecheck
 
-# Verify commit messages in a range (`just commits origin/main..HEAD`).
-commits range="origin/main..HEAD":
-    cog check {{range}}
+#----------------------------------------------------------------------
+# Refresh dependencies to the latest allowed versions.
+update:
+    bun run update
 
-# Biome over a file list, as the pre-commit hook passes it.
-format-staged *files:
-    bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {{files}}
-
-# Verify a commit message file, as the commit-msg hook passes it.
-commit-check file *args:
-    cog verify --file {{file}} {{args}}
+#----------------------------------------------------------------------
+# Lint workflows with actionlint and zizmor (auditor persona).
+workflows:
+    actionlint
+    zizmor --offline --persona=auditor .github/workflows

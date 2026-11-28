@@ -40,21 +40,23 @@
 
 ### Workflow
 
-| Command                 | Action                                                |
-| ----------------------- | ----------------------------------------------------- |
-| `just check`            | All checks: Biome + typecheck + test:coverage + build |
-| `just audit`            | Dependency advisories (same ignores as CI)            |
-| `just dev`              | Start dev server (<http://localhost:5173>)            |
-| `just test`             | Vitest                                                |
-| `just lint`             | Linter alone (Biome)                                  |
-| `just format`           | All fixes: Biome auto-fix (format/lint/imports)       |
-| `just build`            | Production build                                      |
-| `just clean`            | Remove coverage, dist and node_modules                |
-| `bun install`           | Install deps, installs git hooks                      |
-| `just preview`          | Preview build                                         |
-| `just typecheck`        | svelte-check + `bun --check`                          |
-| `just coverage`         | Vitest with coverage (80% floor)                      |
-| `just changelog`        | Print changelog to stdout                             |
+| Command                | Action                                              |
+| ---------------------- | --------------------------------------------------- |
+| `just check`           | Everything CI checks: `check-release` + `workflows` |
+| `just check-release`   | Biome + typecheck + test:coverage + build           |
+| `just workflows`       | Workflow lint (actionlint + zizmor)                 |
+| `just audit`           | Dependency advisories (same ignores as CI)          |
+| `just dev`             | Start dev server (<http://localhost:5173>)          |
+| `just test`            | Vitest                                              |
+| `just lint`            | Linter alone (Biome)                                |
+| `just format`          | All fixes: Biome auto-fix (format/lint/imports)     |
+| `just build`           | Production build                                    |
+| `just clean`           | Remove coverage, dist and node_modules              |
+| `bun install`          | Install deps, installs git hooks                    |
+| `just preview`         | Preview build                                       |
+| `just typecheck`       | svelte-check + `bun --check`                        |
+| `just coverage`        | Vitest with coverage (80% floor)                    |
+| `just changelog <tag>` | Print the changelog for a tag                       |
 
 ### Common Patterns
 
@@ -67,13 +69,14 @@
 
 ### Verification
 
-- `just check` must pass: Biome, typecheck, tests with coverage, build.
+- `just check` must pass: Biome, typecheck, tests with coverage, build, and workflow lint.
 - Coverage floor is 80% (lines, statements, functions, branches). `stores/`, `workers/`, `visual-strategies.ts`, `context.ts`, `constants.ts`, and `data/` are excluded — keep logic in `src/lib/utils/` so it is covered.
 
 ### Releasing
 
 - Commits are Conventional Commits; Lefthook `commit-msg` runs `cog verify`, CI runs `cog check`.
-- `just release` (`cog bump --auto`) runs pre-bump hooks (`scripts/release_guard.sh`, `cog check`, `just audit`, `just check`, `scripts/sync_version.sh`), then pushes, pushes the tag, and creates the GitHub release with `cog changelog --at <tag>` as notes and `CHANGELOG.md` as an asset. CI also runs on the `v*` tag.
+- `just release` (`cog bump --auto`) runs pre-bump hooks (`scripts/release_guard.sh`, `cog check`, `just audit`, `just check`, `scripts/sync_version.sh`), then pushes and pushes the tag. The tag runs the Release workflow, which publishes the GitHub release with the tag's changelog as notes and a source archive plus `CHANGELOG.md` as assets.
+- CI runs `just check-release` and `just workflows`; the `v*` tag runs the Release workflow.
 - Never run `just release`, `cog bump`, or the push/release hooks unless explicitly instructed.
 
 ### File System Access

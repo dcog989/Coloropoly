@@ -1,6 +1,7 @@
 name: Deploy to GitHub Pages
 
 on:
+  # zizmor: ignore[dangerous-triggers] the build job only accepts successful push runs from this repository
   workflow_run:
     workflows: [CI]
     types: [completed]
@@ -9,8 +10,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -18,6 +17,7 @@ concurrency:
 
 jobs:
   build:
+    name: Build Pages artifact
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Only successful pushes from this repository. A pull request's CI run has a
@@ -31,9 +31,10 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.conclusion == 'success')
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
 
       - name: Check this commit is still the tip of main
         env:
@@ -60,7 +61,11 @@ jobs:
 
   # Separate job so a re-run of the deployment does not upload a second artifact.
   deploy:
+    name: Deploy to GitHub Pages
     needs: build
+    permissions:
+      pages: write # publish the Pages deployment
+      id-token: write # OIDC token for deploy-pages
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment:
