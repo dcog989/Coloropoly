@@ -4,6 +4,8 @@ pre-commit:
       glob: "*.{js,ts,mts,cts,jsx,tsx,svelte,css,json,yaml,yml,toml,html}"
       run: just format-staged {staged_files}
       stage_fixed: true
+    typos:
+      run: just lint-typos-staged {staged_files}
 
 commit-msg:
   commands:
