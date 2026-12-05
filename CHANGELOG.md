@@ -3,6 +3,29 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v3.13.2 - 2026-12-05
+#### Bug Fixes
+- (**taplo**) match excludes in nested directories - (89454b2) - dcog989
+- remove bun from dependabot, blocked by svelte - (4bd48d7) - dcog989
+#### Documentation
+- agents.md refined - (c6e3034) - dcog989
+#### Continuous Integration
+- (**release**) check the tag against the manifest - (9ed2371) - dcog989
+- (**release**) extract notes from CHANGELOG and verify the tag version - (6d0467c) - dcog989
+- disable setup-go module cache - (8bee4b9) - dcog989
+#### Miscellaneous Chores
+- (**cog**) add the cog.toml header - (8badfbe) - dcog989
+- (**cog**) adopt the minimal cog.toml format - (dedccf1) - dcog989
+- (**deps**) set dependabot commit prefix - (8e9a25c) - dcog989
+- (**deps**) bump taiki-e/install-action from 2.90.11 to 2.90.12 - (c4d076f) - dependabot[bot]
+- (**deps**) bump actions/setup-go from 7.0.0 to 7.1.0 - (4e723d1) - dependabot[bot]
+- updates - (fe28a47) - dcog989
+- sync formatter setup from scaffold - (ff3a5ab) - dcog989
+- sync .gitignore from scaffold - (dbc6b12) - dcog989
+- add typos spell checking - (2f11042) - dcog989
+
+- - -
+
 ## v3.13.1 - 2026-11-28
 #### Bug Fixes
 - (**ci**) install just in the workflow lint job - (d15ca14) - dcog989
