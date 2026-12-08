@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@colordx/core": "^7.5.0",
-    "@lucide/svelte": "^1.88.0",
+    "@lucide/svelte": "^1.89.0",
     "color-name-list": "^14.86.0"
   },
   "devDependencies": {
@@ -35,12 +35,12 @@
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.1",
-    "lefthook": "^2.3.1",
+    "lefthook": "^2.3.2",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
   "overrides": {
