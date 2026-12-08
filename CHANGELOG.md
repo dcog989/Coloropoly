@@ -3,6 +3,18 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v3.14.0 - 2026-12-08
+#### Features
+- (**ui**) add fullscreen color view - (2459c4f) - dcog989
+#### Bug Fixes
+- (**scripts**) mark sync_version.sh executable - (4bfe261) - dcog989
+#### Miscellaneous Chores
+- (**deps**) bump actions/setup-go from 7.0.0 to 7.1.0 - (2959137) - dependabot[bot]
+- (**template**) exclude .copier-answers.yml from yamlfmt - (22dd455) - dcog989
+- updates - (40eccdf) - dcog989
+
+- - -
+
 ## v3.13.2 - 2026-12-05
 #### Bug Fixes
 - (**taplo**) match excludes in nested directories - (89454b2) - dcog989
