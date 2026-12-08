@@ -2,6 +2,7 @@
 import Keyboard from "@lucide/svelte/icons/keyboard";
 import { onDestroy } from "svelte";
 import { version } from "../package.json";
+import FullscreenColor from "./lib/components/FullscreenColor.svelte";
 import Toast from "./lib/components/Toast.svelte";
 import { setApp } from "./lib/context";
 import ColorSetsSection from "./lib/layout/ColorSetsSection.svelte";
@@ -29,6 +30,7 @@ const { color, toast } = app;
 
 let showExport = $state(false);
 let showSearch = $state(false);
+let showFullscreen = $state(false);
 let activeInfo = $state<{ title: string; content: string } | null>(null);
 
 // URL hash color sync — a shared link wins on load, then the current color mirrors
@@ -46,7 +48,7 @@ applyHashColor();
 // Initialize logic
 app.init();
 
-const modalOpen = $derived(showSearch || showExport || activeInfo !== null);
+const modalOpen = $derived(showSearch || showExport || showFullscreen || activeInfo !== null);
 
 const openSearch = () => {
   showExport = false;
@@ -58,6 +60,24 @@ const openExport = () => {
   showSearch = false;
   activeInfo = null;
   showExport = true;
+};
+
+// Fullscreen must be requested inside the click handler so the browser still sees
+// the user gesture; a rejected request (unsupported or denied) keeps the overlay
+// as a viewport-sized fallback.
+const openFullscreen = () => {
+  showFullscreen = true;
+  document.documentElement.requestFullscreen().catch(() => {});
+};
+
+const closeFullscreen = () => {
+  showFullscreen = false;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+};
+
+// The browser exits fullscreen on its own Esc handling, so mirror that into state.
+const handleFullscreenChange = () => {
+  if (!document.fullscreenElement && showFullscreen) showFullscreen = false;
 };
 
 // Cleanup
@@ -145,7 +165,8 @@ const handleKeyboard = (e: KeyboardEvent) => {
     if (app.addColors([color.cssVar]) !== null) toast.show("Added to Paintbox");
   }
   if (e.key === "Escape") {
-    if (showSearch) showSearch = false;
+    if (showFullscreen) closeFullscreen();
+    else if (showSearch) showSearch = false;
     else if (showExport) showExport = false;
     else activeInfo = null;
   }
@@ -181,10 +202,10 @@ const showInfo = (key: keyof typeof infoContent) => {
 };
 </script>
 
-<svelte:window onkeydown={handleKeyboard} onhashchange={applyHashColor} />
+<svelte:window onkeydown={handleKeyboard} onhashchange={applyHashColor} onfullscreenchange={handleFullscreenChange} />
 
 <div class="flex min-h-screen flex-col pb-20 font-sans antialiased transition-colors duration-500" inert={modalOpen}>
-  <Header onSearch={openSearch} />
+  <Header onSearch={openSearch} onFullscreen={openFullscreen} />
 
   <main
     class="grid w-full grid-cols-1 content-start gap-4 p-4 pt-0 sm:gap-6 sm:p-6 sm:pt-0 md:gap-8 md:p-8 md:pt-0 min-[1920px]:grid-cols-[1fr_500px_500px] min-[1920px]:grid-rows-[auto_auto] min-[1920px]:px-16"
@@ -258,6 +279,10 @@ const showInfo = (key: keyof typeof infoContent) => {
 
 {#if activeInfo}
   <InfoModal title={activeInfo.title} content={activeInfo.content} onClose={() => (activeInfo = null)} />
+{/if}
+
+{#if showFullscreen}
+  <FullscreenColor onClose={closeFullscreen} />
 {/if}
 
 <Toast />

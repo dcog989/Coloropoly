@@ -1,4 +1,5 @@
 <script lang="ts">
+import Maximize from "@lucide/svelte/icons/maximize";
 import Moon from "@lucide/svelte/icons/moon";
 import RefreshCw from "@lucide/svelte/icons/refresh-cw";
 import Search from "@lucide/svelte/icons/search";
@@ -11,9 +12,10 @@ import { tooltip } from "../utils/tooltip";
 
 interface Props {
   onSearch: () => void;
+  onFullscreen: () => void;
 }
 
-let { onSearch }: Props = $props();
+let { onSearch, onFullscreen }: Props = $props();
 
 const { color, engine, theme } = getApp();
 
@@ -27,7 +29,7 @@ const name = $derived(engine.closestName === PENDING_COLOR_NAME ? "" : engine.cl
   class="sticky top-0 z-50 bg-[color-mix(in_oklch,var(--current-color)_20%,transparent)] backdrop-blur-sm transition-colors duration-500"
   style="mask-image: linear-gradient(to bottom, black 50%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);"
 >
-  <div class="grid w-full grid-cols-[auto_1fr_auto_auto] items-center gap-2 sm:gap-4 p-4 sm:px-8 sm:py-6 md:pb-8">
+  <div class="grid w-full grid-cols-[auto_1fr_auto_auto_auto] items-center gap-2 p-4 sm:gap-4 sm:px-8 sm:py-6 md:pb-8">
     <button
       type="button"
       onclick={onSearch}
@@ -64,6 +66,15 @@ const name = $derived(engine.closestName === PENDING_COLOR_NAME ? "" : engine.cl
                   sm:size-6
                 "
       />
+    </button>
+    <button
+      type="button"
+      onclick={onFullscreen}
+      class="header-button"
+      aria-label="View color fullscreen"
+      use:tooltip={"View color fullscreen"}
+    >
+      <Maximize class="size-5 sm:size-6" />
     </button>
     <button
       type="button"
