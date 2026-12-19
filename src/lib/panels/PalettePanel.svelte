@@ -52,6 +52,7 @@ const removeRow = () => {
         <optgroup label="Harmony">
           <option value="complementary">Complementary</option>
           <option value="split-complementary">Split Complementary</option>
+          <option value="double-split-complementary">Double Split Complementary</option>
           <option value="analogous">Analogous</option>
           <option value="triadic">Triadic</option>
           <option value="tetradic">Tetradic</option>

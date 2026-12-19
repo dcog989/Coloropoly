@@ -8,6 +8,7 @@ describe("isHarmonyMode", () => {
   it("separates harmony names from channel axes", () => {
     expect(isHarmonyMode("triadic")).toBe(true);
     expect(isHarmonyMode("split-complementary")).toBe(true);
+    expect(isHarmonyMode("double-split-complementary")).toBe(true);
     expect(isHarmonyMode("l")).toBe(false);
   });
 });
@@ -93,6 +94,7 @@ describe("generateHarmony", () => {
     const base = { l: 0.5, c: 0.1, h: 100 };
 
     expect(generateHarmony(base, "complementary")).toHaveLength(2);
+    expect(generateHarmony(base, "double-split-complementary")).toHaveLength(5);
     expect(generateHarmony(base, "tetradic")).toHaveLength(4);
     expect(generateHarmony(base, "rectangle")).toHaveLength(4);
   });

@@ -4,7 +4,14 @@ import "./color-plugins";
 
 export type PaletteAxis = "l" | "c" | "h" | "a";
 
-export type HarmonyType = "complementary" | "split-complementary" | "analogous" | "triadic" | "tetradic" | "rectangle";
+export type HarmonyType =
+  | "complementary"
+  | "split-complementary"
+  | "double-split-complementary"
+  | "analogous"
+  | "triadic"
+  | "tetradic"
+  | "rectangle";
 
 export type GenerationMode = HarmonyType | PaletteAxis;
 
@@ -18,6 +25,7 @@ export interface PaletteColor {
 const HARMONY_TYPES: Record<string, true> = {
   complementary: true,
   "split-complementary": true,
+  "double-split-complementary": true,
   analogous: true,
   triadic: true,
   tetradic: true,
