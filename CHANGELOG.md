@@ -3,6 +3,12 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v3.15.0 - 2026-12-19
+#### Features
+- add double split complementary harmony - (aaaf188) - dcog989
+
+- - -
+
 ## v3.14.1 - 2026-12-19
 #### Bug Fixes
 - (**ui**) keep the title text one colour across all letters - (f372c67) - dcog989
