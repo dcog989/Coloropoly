@@ -28,10 +28,14 @@ const getBlockStyle = (index: number) => {
   const offset = (index % 3) * 0.05;
   const isDark = l < 0.5;
 
-  const bgL = isDark ? Math.min(0.95, l + 0.25 + offset) : Math.max(0.05, l - 0.25 - offset);
+  const baseBgL = isDark ? Math.min(0.95, l + 0.25) : Math.max(0.05, l - 0.25);
+  // One text colour for the whole title: step every letter's background away from the
+  // mid-lightness threshold, so every background stays on the base's side of it.
+  const darkBackground = baseBgL <= 0.5;
+  const bgL = darkBackground ? baseBgL - offset : baseBgL + offset;
   const bgC = Math.max(0, c * 0.6);
 
-  const textL = bgL > 0.5 ? 0.15 : 0.98;
+  const textL = darkBackground ? 0.98 : 0.15;
   const textC = c < 0.02 ? 0 : Math.max(0.1, c);
 
   const bgColor = `oklch(${bgL} ${bgC} ${h})`;
