@@ -246,14 +246,14 @@ const showInfo = (key: keyof typeof infoContent) => {
   <footer
     class="bg-(--current-color-solid) text-on-current mx-auto flex w-full flex-wrap items-center justify-between gap-4 px-4 py-6 opacity-80 transition-opacity hover:opacity-100 sm:px-8"
   >
-    <div class="flex flex-wrap gap-6 text-sm font-bold tracking-widest uppercase">
+    <div class="flex flex-wrap gap-6 text-sm font-bold tracking-widest">
       <button onclick={() => showInfo("oklch")} type="button" class="footer-link">Why Okhsl + Oklch?</button>
       <span class="footer-divider">|</span>
       <button onclick={() => showInfo("analysis")} type="button" class="footer-link">Image Analysis?</button>
       <span class="footer-divider">|</span>
       <button onclick={() => showInfo("contrast")} type="button" class="footer-link">Good Contrast?</button>
       <span class="footer-divider">|</span>
-      <a href="https://github.com/dcog989/Coloropoly" class="footer-link">Github</a>
+      <a href="https://github.com/dcog989/Coloropoly" class="footer-link">GitHub</a>
       <span class="footer-divider">|</span>
       <span class="opacity-30">v{version}</span>
     </div>
