@@ -3,6 +3,12 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v3.15.1 - 2026-12-19
+#### Bug Fixes
+- (**ui**) keep palette header on one row - (f297dfc) - dcog989
+
+- - -
+
 ## v3.15.0 - 2026-12-19
 #### Features
 - add double split complementary harmony - (aaaf188) - dcog989
