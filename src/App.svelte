@@ -208,7 +208,7 @@ const showInfo = (key: keyof typeof infoContent) => {
   <Header onSearch={openSearch} onFullscreen={openFullscreen} />
 
   <main
-    class="grid w-full grid-cols-1 content-start gap-4 p-4 pt-0 sm:gap-6 sm:p-6 sm:pt-0 md:gap-8 md:p-8 md:pt-0 min-[1920px]:grid-cols-[1fr_500px_500px] min-[1920px]:grid-rows-[auto_auto] min-[1920px]:px-16"
+    class="grid w-full grid-cols-1 content-start gap-4 p-4 pt-0 sm:gap-6 sm:p-6 sm:pt-0 md:gap-8 md:p-8 md:pt-0 min-[1920px]:grid-cols-[minmax(0,1fr)_600px_500px] min-[1920px]:grid-rows-[auto_auto] min-[1920px]:px-16"
   >
     <div class="min-h-0 min-w-64 w-full max-h-[48rem] min-[1920px]:col-start-1 min-[1920px]:row-start-1">
       <ColorPickerPanel />
@@ -217,7 +217,7 @@ const showInfo = (key: keyof typeof infoContent) => {
     <div
       class="min-h-0 flex flex-col gap-4 items-center justify-center sm:gap-6 md:flex-row md:items-stretch md:gap-8 min-[1920px]:col-start-2 min-[1920px]:col-span-2 min-[1920px]:row-start-1"
     >
-      <div class="min-h-0 min-w-0 w-full max-w-[500px] max-h-[48rem]">
+      <div class="min-h-0 min-w-0 w-full max-w-[600px] max-h-[48rem]">
         <PalettePanel />
       </div>
 

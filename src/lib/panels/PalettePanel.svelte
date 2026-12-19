@@ -28,20 +28,22 @@ const removeRow = () => {
 </script>
 
 <section class="panel" class:h-auto={collapsed}>
-  <div class="flex flex-col items-center justify-between gap-4 md:flex-row" class:mb-6={!collapsed}>
-    <div class="flex w-full items-center justify-between gap-4 md:contents">
-      <h2 class="section-heading shrink-0 self-start md:self-center">Palette</h2>
-      <div class="md:order-last">
+  <div class="flex flex-col items-center justify-between gap-4 lg:flex-row" class:mb-6={!collapsed}>
+    <div class="flex w-full items-center justify-between gap-4 lg:contents">
+      <h2 class="section-heading shrink-0 self-start lg:self-center">Palette</h2>
+      <div class="shrink-0 lg:order-last">
         <CollapseToggle bind:collapsed label="Palette" controls="palette-panel-body" />
       </div>
     </div>
 
-    <div class="flex w-full flex-wrap items-center justify-end gap-2 md:order-2 md:ml-auto md:w-auto">
+    <div
+      class="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 lg:order-2 lg:ml-auto lg:w-auto lg:flex-1 lg:flex-nowrap"
+    >
       <select
         id="paletteVariable"
         bind:value={engine.genAxis}
         aria-label="Palette generation variable"
-        class="select-control"
+        class="select-control min-w-0 truncate"
       >
         <optgroup label="Variables">
           <option value="l">Lightness</option>
@@ -61,7 +63,7 @@ const removeRow = () => {
       </select>
 
       {#if !engine.isHarmonyMode}
-        <div class="control-group flex items-center gap-1 py-0">
+        <div class="control-group flex shrink-0 items-center gap-1 py-0">
           <button
             type="button"
             onclick={removeRow}
