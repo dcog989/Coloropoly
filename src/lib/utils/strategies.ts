@@ -236,16 +236,7 @@ class GplExportStrategy implements ExportStrategy {
 }
 
 export type ExportStrategyName =
-  | "css"
-  | "tailwind"
-  | "xml"
-  | "json"
-  | "scss"
-  | "less"
-  | "csv"
-  | "text"
-  | "dtcg"
-  | "gpl";
+  "css" | "tailwind" | "xml" | "json" | "scss" | "less" | "csv" | "text" | "dtcg" | "gpl";
 
 export const strategies: Record<ExportStrategyName, ExportStrategy> = {
   css: variablesStrategy("CSS Variables", "--", { wrapper: [":root {", "}"] }),
