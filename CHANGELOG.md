@@ -3,6 +3,20 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v3.14.1 - 2026-12-19
+#### Bug Fixes
+- (**ui**) keep the title text one colour across all letters - (f372c67) - dcog989
+#### Documentation
+- update screenshot - (844374d) - dcog989
+#### Miscellaneous Chores
+- (**deps**) bump actions/upload-pages-artifact from 5.0.0 to 5.0.1 - (de9fe9b) - dependabot[bot]
+- (**deps**) bump taiki-e/install-action from 2.90.17 to 2.91.2 - (e43164d) - dependabot[bot]
+- (**deps**) bump taiki-e/install-action from 2.90.12 to 2.90.17 - (72f0533) - dependabot[bot]
+- biome format - (4ac423b) - dcog989
+- updates, TS 7.1 - (78cb930) - dcog989
+
+- - -
+
 ## v3.14.0 - 2026-12-08
 #### Features
 - (**ui**) add fullscreen color view - (2459c4f) - dcog989
