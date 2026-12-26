@@ -23,24 +23,24 @@
     "update": "bun update --latest"
   },
   "dependencies": {
-    "@colordx/core": "^7.6.0",
-    "@lucide/svelte": "^1.94.0",
-    "color-name-list": "^14.86.0"
+    "@colordx/core": "^7.6.1",
+    "@lucide/svelte": "^1.96.0",
+    "color-name-list": "^14.90.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@biomejs/biome": "^2.6.12",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
     "lefthook": "^2.3.3",
-    "svelte": "^5.61.1",
-    "svelte-check": "^4.8.1",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }
