@@ -42,8 +42,14 @@ const applyHashColor = () => {
   const value = fromColorHash(location.hash);
   if (value) color.set(value);
 };
-// Restore the color before the stores init so the first name search uses it.
-applyHashColor();
+// A reload starts from a fresh random color; only a shared link restores its hash.
+const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+if (navigation?.type === "reload") {
+  history.replaceState(null, "", location.pathname + location.search);
+} else {
+  // Restore the color before the stores init so the first name search uses it.
+  applyHashColor();
+}
 
 // Initialize logic
 app.init();
