@@ -192,7 +192,6 @@ describe("named color sources", () => {
       "Slate 50": "#f8fafc",
     });
     expect(strategies.csv.format(named([["Slate 50", "#f8fafc"]]), "hex")).toBe('name,value\n"Slate 50","#f8fafc"');
-    expect(strategies.text.format(named([["Slate 50", "#f8fafc"]]), "hex")).toBe("Slate 50  #f8fafc");
     expect(generateColorLabel(0, named([["Slate 50", "#f8fafc"]]))).toBe("Slate 50");
   });
 

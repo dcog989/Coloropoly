@@ -165,17 +165,6 @@ class CsvExportStrategy implements ExportStrategy {
   }
 }
 
-class TextExportStrategy implements ExportStrategy {
-  name = "Plain Text";
-  extension = "txt";
-  mimeType = "text/plain";
-  format(source: ColorSource, exportFormat: ExportFormat, precise = false): string {
-    return source.colors
-      .map((item, i) => `${generateColorLabel(i, source)}  ${formatColor(item.css, exportFormat, precise)}`)
-      .join("\n");
-  }
-}
-
 interface DtcgColorValue {
   colorSpace: "srgb" | "hsl" | "oklch";
   components: number[];
@@ -246,8 +235,7 @@ class GplExportStrategy implements ExportStrategy {
   }
 }
 
-export type ExportStrategyName =
-  "css" | "tailwind" | "xml" | "json" | "scss" | "less" | "csv" | "text" | "dtcg" | "gpl";
+export type ExportStrategyName = "css" | "tailwind" | "xml" | "json" | "scss" | "less" | "csv" | "dtcg" | "gpl";
 
 export const strategies: Record<ExportStrategyName, ExportStrategy> = {
   css: variablesStrategy("CSS Variables", "--", { wrapper: [":root {", "}"] }),
@@ -257,7 +245,6 @@ export const strategies: Record<ExportStrategyName, ExportStrategy> = {
   scss: variablesStrategy("SCSS Variables", "$", { header: "// Color Variables" }),
   less: variablesStrategy("Less Variables", "@"),
   csv: new CsvExportStrategy(),
-  text: new TextExportStrategy(),
   dtcg: new DtcgExportStrategy(),
   gpl: new GplExportStrategy(),
 };

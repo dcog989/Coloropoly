@@ -78,7 +78,7 @@ function setSource() {
 }
 
 function copyAll(event: MouseEvent) {
-  app.copy(exportSource(setSource(), "text", exportFormat), event);
+  app.copy(exportSource(setSource(), "csv", exportFormat), event);
 }
 
 function handleExport(event: Event) {
