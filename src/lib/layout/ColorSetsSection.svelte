@@ -90,7 +90,7 @@ function handleExport(event: Event) {
 </script>
 
 <section class="panel h-auto overflow-visible">
-  <div class="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center" class:mb-6={!collapsed}>
+  <div class={["flex flex-col items-start justify-between gap-4 md:flex-row md:items-center", { "mb-6": !collapsed }]}>
     <div class="flex w-full items-center justify-between gap-4 md:contents">
       <h2 class="section-heading shrink-0">Color Sets</h2>
       <div class="md:order-last">
@@ -145,7 +145,7 @@ function handleExport(event: Event) {
         onclick={copyAll}
         disabled={colors.length === 0}
         class="small-button border-(--ui-border) hover:bg-(--ui-bg)"
-        use:tooltip={"Copy every visible color name and value"}
+        {@attach tooltip("Copy every visible color name and value")}
       >
         Copy All
       </button>
@@ -164,7 +164,7 @@ function handleExport(event: Event) {
     </div>
   </div>
 
-  <div id="color-sets-body" class:hidden={collapsed}>
+  <div id="color-sets-body" class={{ hidden: collapsed }}>
     <ColorBlindFilters />
 
     {#if loading}
@@ -199,14 +199,14 @@ function handleExport(event: Event) {
               type="button"
               class="absolute inset-0 cursor-pointer rounded-md"
               onclick={() => app.color.set(color.css)}
-              use:tooltip={"Set as current color"}
+              {@attach tooltip("Set as current color")}
               aria-label="Set {color.name} as the current color"
             ></button>
             <button
               type="button"
               onclick={(event) => app.copy(color.name, event)}
               aria-label="Copy {color.name}"
-              use:tooltip={`Copy ${color.name}`}
+              {@attach tooltip(`Copy ${color.name}`)}
               class="relative z-10 min-w-0 truncate text-left text-xs font-bold hover:underline"
             >
               {color.name}
@@ -220,7 +220,7 @@ function handleExport(event: Event) {
               {color.useDarkText ? "hover:bg-black/15" : "hover:bg-white/20"}
             "
               aria-label="Copy {color.value}"
-              use:tooltip={`Copy ${color.value}`}
+              {@attach tooltip(`Copy ${color.value}`)}
             >
               {color.value}
             </button>

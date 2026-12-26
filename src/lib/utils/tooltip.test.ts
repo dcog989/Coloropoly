@@ -56,10 +56,10 @@ afterEach(() => {
   if (offsetHeight) Object.defineProperty(HTMLElement.prototype, "offsetHeight", offsetHeight);
 });
 
-describe("tooltip action", () => {
+describe("tooltip attachment", () => {
   it("shows after the hover delay and hides on leave", () => {
     const node = makeTrigger();
-    const action = tooltip(node, "Copy");
+    const cleanup = tooltip("Copy")(node);
 
     node.dispatchEvent(new Event("pointerenter"));
     expect(document.querySelector(".app-tooltip")).toBeNull();
@@ -71,51 +71,53 @@ describe("tooltip action", () => {
 
     node.dispatchEvent(new Event("pointerleave"));
     expect(tip().style.visibility).toBe("hidden");
-    action.destroy();
+    cleanup?.();
   });
 
-  it("shows immediately on focus and updates live text", () => {
+  it("shows immediately on focus and updates text on reattach", () => {
     const node = makeTrigger();
-    const action = tooltip(node, "Copy");
+    const cleanup = tooltip("Copy")(node);
 
     node.focus();
     expect(tip().style.visibility).toBe("visible");
 
-    action.update("Copy hex");
+    cleanup?.();
+    const cleanupUpdated = tooltip("Copy hex")(node);
+    node.dispatchEvent(new Event("focus"));
     expect(tip().textContent).toBe("Copy hex");
 
     node.blur();
     expect(tip().style.visibility).toBe("hidden");
-    action.destroy();
+    cleanupUpdated?.();
   });
 
   it("places above the trigger and centres it", () => {
     const node = makeTrigger(100, 100);
-    const action = tooltip(node, "Copy");
+    const cleanup = tooltip("Copy")(node);
 
     node.focus();
 
     expect(tip().style.top).toBe(`${100 - TOOLTIP_HEIGHT - 8}px`);
     expect(tip().style.left).toBe(`${100 + 20 - TOOLTIP_WIDTH / 2}px`);
-    action.destroy();
+    cleanup?.();
   });
 
   it("flips below and clamps when there is no room above or at the left edge", () => {
     const node = makeTrigger(10, 0);
-    const action = tooltip(node, "Copy");
+    const cleanup = tooltip("Copy")(node);
 
     node.focus();
 
     expect(tip().style.top).toBe(`${10 + 20 + 8}px`);
     expect(tip().style.left).toBe("4px");
-    action.destroy();
+    cleanup?.();
   });
 
-  it("removes the tooltip and its listeners on destroy", () => {
+  it("removes the tooltip and its listeners on cleanup", () => {
     const node = makeTrigger();
-    const action = tooltip(node, "Copy");
+    const cleanup = tooltip("Copy")(node);
 
-    action.destroy();
+    cleanup?.();
     expect(document.querySelector(".app-tooltip")).toBeNull();
 
     node.dispatchEvent(new Event("pointerenter"));
@@ -125,7 +127,7 @@ describe("tooltip action", () => {
 
   it("hides a visible tip when the window scrolls", () => {
     const node = makeTrigger();
-    const action = tooltip(node, "Copy");
+    const cleanup = tooltip("Copy")(node);
 
     node.focus();
     expect(tip().style.visibility).toBe("visible");
@@ -133,6 +135,6 @@ describe("tooltip action", () => {
     window.dispatchEvent(new Event("scroll"));
     expect(tip().style.visibility).toBe("hidden");
 
-    action.destroy();
+    cleanup?.();
   });
 });

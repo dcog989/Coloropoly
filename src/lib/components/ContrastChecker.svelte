@@ -19,7 +19,7 @@ const modes: ContrastMode[] = ["white", "black", "custom"];
 let mode = $state<ContrastMode>("white");
 let customColor = $state(DEFAULT_CUSTOM);
 // Per mode: false = target color as background, true = current color as background
-let inverted = $state<Record<ContrastMode, boolean>>({
+const inverted = $state<Record<ContrastMode, boolean>>({
   white: true,
   black: true,
   custom: true,
@@ -141,9 +141,11 @@ const getApcaRating = (score: number) => {
           }}
           aria-pressed={inverted[m]}
           aria-label="Invert {m} and current color"
-          use:tooltip={inverted[m]
-            ? `Showing ${m} on the current color — click to invert`
-            : `Showing the current color on ${m} — click to invert`}
+          {@attach tooltip(
+            inverted[m]
+              ? `Showing ${m} on the current color — click to invert`
+              : `Showing the current color on ${m} — click to invert`,
+          )}
           class="
                     absolute top-1.5 right-1.5 rounded-md p-1
                     transition-colors

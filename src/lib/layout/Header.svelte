@@ -35,7 +35,7 @@ const name = $derived(engine.closestName === PENDING_COLOR_NAME ? "" : engine.cl
       onclick={onSearch}
       class="header-button"
       aria-label="Search colors"
-      use:tooltip={"Search color library"}
+      {@attach tooltip("Search color library")}
     >
       <Search
         class="
@@ -58,7 +58,7 @@ const name = $derived(engine.closestName === PENDING_COLOR_NAME ? "" : engine.cl
       onclick={() => color.randomize()}
       class="header-button"
       aria-label="Random color"
-      use:tooltip={"Generate random color"}
+      {@attach tooltip("Generate random color")}
     >
       <RefreshCw
         class="
@@ -72,7 +72,7 @@ const name = $derived(engine.closestName === PENDING_COLOR_NAME ? "" : engine.cl
       onclick={onFullscreen}
       class="header-button"
       aria-label="View color fullscreen"
-      use:tooltip={"View color fullscreen"}
+      {@attach tooltip("View color fullscreen")}
     >
       <Maximize class="size-5 sm:size-6" />
     </button>
@@ -81,7 +81,7 @@ const name = $derived(engine.closestName === PENDING_COLOR_NAME ? "" : engine.cl
       onclick={() => theme.toggle()}
       class="header-button"
       aria-label="Toggle Theme"
-      use:tooltip={"Toggle Light/Dark Mode"}
+      {@attach tooltip("Toggle Light/Dark Mode")}
     >
       {#if theme.current === "dark"}
         <Moon class="size-5 sm:size-6" />

@@ -18,7 +18,7 @@ let { collapsed = $bindable(), controls, label }: Props = $props();
   aria-expanded={!collapsed}
   aria-controls={controls}
   aria-label={collapsed ? `Expand ${label}` : `Collapse ${label}`}
-  use:tooltip={collapsed ? `Expand ${label}` : `Collapse ${label}`}
+  {@attach tooltip(collapsed ? `Expand ${label}` : `Collapse ${label}`)}
   onclick={() => (collapsed = !collapsed)}
 >
   {#if collapsed}

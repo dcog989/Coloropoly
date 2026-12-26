@@ -9,7 +9,7 @@ const { color } = getApp();
 const ACHROMATIC_S_THRESHOLD = 0.05;
 const EDGE_L_THRESHOLD = 0.1;
 
-let local = $state(
+const local = $state(
   untrack(() => ({
     h: color.h,
     s: color.okhslComp.s,

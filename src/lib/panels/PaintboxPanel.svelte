@@ -75,8 +75,8 @@ const sortOptions: { label: string; value: PaintboxSortMode }[] = [
 ];
 </script>
 
-<section class="panel flex flex-col" class:h-auto={collapsed}>
-  <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center" class:mb-6={!collapsed}>
+<section class={["panel flex flex-col", { "h-auto": collapsed }]}>
+  <div class={["flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center", { "mb-6": !collapsed }]}>
     <div class="flex w-full items-center justify-between gap-4 sm:contents">
       <h2 class="section-heading shrink-0">Paintbox</h2>
       <div class="sm:order-last">
@@ -103,7 +103,7 @@ const sortOptions: { label: string; value: PaintboxSortMode }[] = [
         }}
         disabled={paintbox.items.length === 0}
         class="icon-button hover:bg-red-500 hover:text-white"
-        use:tooltip={"Clear Paintbox"}
+        {@attach tooltip("Clear Paintbox")}
         aria-label="Clear paintbox"
       >
         <CircleX class="size-4" />
@@ -111,7 +111,7 @@ const sortOptions: { label: string; value: PaintboxSortMode }[] = [
     </div>
   </div>
 
-  <div id="paintbox-panel-body" class="space-y-6" class:hidden={collapsed}>
+  <div id="paintbox-panel-body" class={["space-y-6", { hidden: collapsed }]}>
     <PaintboxGrid />
 
     <!-- Export Options -->

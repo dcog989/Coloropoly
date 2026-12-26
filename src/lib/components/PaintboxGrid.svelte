@@ -27,7 +27,7 @@ const mobileEmptyLimit = $derived(Math.max(mobileCols * minRows, itemCount) - it
         class="block size-full cursor-pointer rounded-full border border-white/10 p-0 shadow-lg transition-transform [background:var(--paintbox-item)] hover:scale-105"
         style:--paintbox-item={item.css}
         onclick={() => color.set(item.css)}
-        use:tooltip={color.formatColor(item.css)}
+        {@attach tooltip(color.formatColor(item.css))}
         aria-label="Select saved color"
       ></button>
       <button

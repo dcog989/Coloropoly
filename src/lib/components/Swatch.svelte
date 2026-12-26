@@ -33,7 +33,7 @@ const getActionClass = () => {
   <button
     type="button"
     class="absolute inset-0 cursor-pointer"
-    use:tooltip={color.formatColor(swatchColor)}
+    {@attach tooltip(color.formatColor(swatchColor))}
     onclick={() => color.set(swatchColor)}
     aria-label="Select swatch {index + 1}"
   ></button>
@@ -48,7 +48,7 @@ const getActionClass = () => {
           toast.showAt("Added", e);
         }}
         class="overlay-button {getActionClass()}"
-        use:tooltip={"Add to paintbox"}
+        {@attach tooltip("Add to paintbox")}
         aria-label="Add to paintbox"
         type="button"
       >
@@ -60,7 +60,7 @@ const getActionClass = () => {
           copy(e);
         }}
         class="overlay-button {getActionClass()}"
-        use:tooltip={`Copy ${color.formatColor(swatchColor)}`}
+        {@attach tooltip(`Copy ${color.formatColor(swatchColor)}`)}
         aria-label="Copy {color.formatColor(swatchColor)}"
         type="button"
       >

@@ -19,7 +19,7 @@ const { color } = getApp();
   role="dialog"
   aria-modal="true"
   aria-label="Current color fullscreen view"
-  use:trapFocus
+  {@attach trapFocus}
   transition:fade={{ duration: 200, easing: quadOut }}
 >
   <div class="absolute inset-0" style:background={color.cssVar}></div>

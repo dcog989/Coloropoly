@@ -36,7 +36,7 @@ const exports = $derived.by(() =>
     role="dialog"
     aria-modal="true"
     aria-labelledby="export-modal-title"
-    use:trapFocus
+    {@attach trapFocus}
     transition:scale={{ duration: 300, easing: quadOut, start: 0.95 }}
   >
     <header class="sticky top-0 z-10 flex items-center justify-between bg-(--ui-card) pb-4">

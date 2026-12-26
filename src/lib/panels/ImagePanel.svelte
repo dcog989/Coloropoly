@@ -75,13 +75,13 @@ const sortOptions: { label: string; value: SortMode }[] = [
 ];
 </script>
 
-<section class="panel flex flex-col" class:h-auto={collapsed}>
-  <div class="flex shrink-0 items-center justify-between" class:mb-6={!collapsed}>
+<section class={["panel flex flex-col", { "h-auto": collapsed }]}>
+  <div class={["flex shrink-0 items-center justify-between", { "mb-6": !collapsed }]}>
     <h2 class="section-heading">Image Analyser</h2>
     <CollapseToggle bind:collapsed label="Image Analyser" controls="image-panel-body" />
   </div>
 
-  <div id="image-panel-body" class="flex-1 space-y-6" class:hidden={collapsed}>
+  <div id="image-panel-body" class={["flex-1 space-y-6", { hidden: collapsed }]}>
     {#if !imageAnalyzer.mosaicData.length}
       <div class="relative flex h-full flex-col justify-center">
         <input
@@ -93,9 +93,13 @@ const sortOptions: { label: string; value: SortMode }[] = [
         >
         <label
           for="img-upload"
-          class="flex h-full min-h-65 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-(--ui-bg) p-12 transition-all"
-          class:border-(--current-color)={isDragging}
-          class:border-(--ui-border)={!isDragging}
+          class={[
+            "flex h-full min-h-65 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-(--ui-bg) p-12 transition-all",
+            {
+              "border-(--current-color)": isDragging,
+              "border-(--ui-border)": !isDragging,
+            },
+          ]}
           style:background-color={isDragging ? "color-mix(in oklch, var(--current-color) 10%, transparent)" : undefined}
           ondragover={onDragOver}
           ondragleave={onDragLeave}
@@ -123,7 +127,7 @@ const sortOptions: { label: string; value: SortMode }[] = [
             type="button"
             onclick={() => imageAnalyzer.clear()}
             class="absolute inset-0 flex cursor-pointer items-center justify-center rounded-lg bg-black/40 opacity-0 transition-all group-hover:opacity-100 group-focus-within:opacity-100"
-            use:tooltip={"Clear image"}
+            {@attach tooltip("Clear image")}
             aria-label="Clear image"
           >
             <div class="rounded-full bg-white/20 p-4 text-white backdrop-blur-md transition-colors hover:bg-red-500">
@@ -164,7 +168,7 @@ const sortOptions: { label: string; value: SortMode }[] = [
               type="button"
               onclick={(e) => addAll(e)}
               class="icon-button"
-              use:tooltip={"Add all to paintbox"}
+              {@attach tooltip("Add all to paintbox")}
               aria-label="Add all to paintbox"
             >
               <LayersPlus class="size-4" />

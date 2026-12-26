@@ -88,7 +88,9 @@ const handleInput = (e: Event) => {
               type="button"
               onclick={() => color.mapToSrgb()}
               aria-label="Map color to sRGB"
-              use:tooltip={"Color is outside sRGB. Converted values are approximate. Click to map to the nearest sRGB color."}
+              {@attach tooltip(
+                "Color is outside sRGB. Converted values are approximate. Click to map to the nearest sRGB color.",
+              )}
               class="cursor-pointer text-amber-500"
             >
               <TriangleAlert class="size-4" />
@@ -101,7 +103,7 @@ const handleInput = (e: Event) => {
         onclick={togglePrecision}
         class="icon-button"
         aria-label="Toggle number precision"
-        use:tooltip={app.precision === "precise" ? "Precise → Practical" : "Practical → Precise"}
+        {@attach tooltip(app.precision === "precise" ? "Precise → Practical" : "Practical → Precise")}
       >
         {#if app.precision === "precise"}
           <DecimalsArrowRight
@@ -174,7 +176,7 @@ const handleInput = (e: Event) => {
             type="button"
             onclick={(e) => app.copy(inputVal, e)}
             class="overlay-button"
-            use:tooltip={`Copy ${inputVal}`}
+            {@attach tooltip(`Copy ${inputVal}`)}
             aria-label="Copy {inputVal}"
           >
             <Copy class="size-4" />
@@ -183,7 +185,7 @@ const handleInput = (e: Event) => {
             type="button"
             onclick={(e) => addToPaintbox(e)}
             class="overlay-button"
-            use:tooltip={"Add to Paintbox"}
+            {@attach tooltip("Add to Paintbox")}
             aria-label="Add to Paintbox"
           >
             <Plus class="size-4" />
@@ -192,7 +194,7 @@ const handleInput = (e: Event) => {
             type="button"
             onclick={(e) => copyLink(e)}
             class="overlay-button"
-            use:tooltip={"Copy link"}
+            {@attach tooltip("Copy link")}
             aria-label="Copy link"
           >
             <Link class="size-4" />

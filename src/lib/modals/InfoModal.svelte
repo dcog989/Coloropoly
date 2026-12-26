@@ -22,7 +22,7 @@ let { title, content, onClose }: Props = $props();
     role="dialog"
     aria-modal="true"
     aria-labelledby="info-modal-title"
-    use:trapFocus
+    {@attach trapFocus}
     transition:scale={{ duration: 300, easing: quadOut, start: 0.95 }}
   >
     <header class="mb-6 flex shrink-0 items-center justify-between">

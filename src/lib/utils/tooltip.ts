@@ -1,3 +1,5 @@
+import type { Attachment } from "svelte/attachments";
+
 const SHOW_DELAY_MS = 250;
 const GAP_PX = 8;
 const EDGE_PX = 4;
@@ -30,79 +32,74 @@ const watchViewport = (watch: boolean) => {
  * element outside the trigger, so scrolling panels and overflow-hidden swatches
  * cannot clip it.
  */
-export function tooltip(node: HTMLElement, text: string) {
-  let tip: HTMLDivElement | null = null;
-  let current = text;
-  let showTimer: number | null = null;
+export function tooltip(text: string): Attachment<HTMLElement> {
+  return (node) => {
+    let tip: HTMLDivElement | null = null;
+    let showTimer: number | null = null;
 
-  const ensureTip = (): HTMLDivElement => {
-    if (tip) return tip;
-    const el = document.createElement("div");
-    el.className = "app-tooltip";
-    el.setAttribute("aria-hidden", "true");
-    el.style.visibility = "hidden";
-    document.body.append(el);
-    tip = el;
-    return el;
-  };
+    const ensureTip = (): HTMLDivElement => {
+      if (tip) return tip;
+      const el = document.createElement("div");
+      el.className = "app-tooltip";
+      el.setAttribute("aria-hidden", "true");
+      el.style.visibility = "hidden";
+      document.body.append(el);
+      tip = el;
+      return el;
+    };
 
-  const hide = () => {
-    if (showTimer !== null) {
-      clearTimeout(showTimer);
-      showTimer = null;
-    }
-    if (tip) tip.style.visibility = "hidden";
-  };
+    const hide = () => {
+      if (showTimer !== null) {
+        clearTimeout(showTimer);
+        showTimer = null;
+      }
+      if (tip) tip.style.visibility = "hidden";
+    };
 
-  const show = () => {
-    if (!current) return;
-    const el = ensureTip();
-    el.textContent = current;
-    el.style.visibility = "hidden";
+    const show = () => {
+      if (!text) return;
+      const el = ensureTip();
+      el.textContent = text;
+      el.style.visibility = "hidden";
 
-    // Read first, write after: the text may have changed the box size.
-    const rect = node.getBoundingClientRect();
-    const width = el.offsetWidth;
-    const height = el.offsetHeight;
+      // Read first, write after: the text may have changed the box size.
+      const rect = node.getBoundingClientRect();
+      const width = el.offsetWidth;
+      const height = el.offsetHeight;
 
-    let top = rect.top - height - GAP_PX;
-    if (top < EDGE_PX) top = rect.bottom + GAP_PX;
-    const maxLeft = window.innerWidth - width - EDGE_PX;
-    const left = Math.max(EDGE_PX, Math.min(rect.left + rect.width / 2 - width / 2, maxLeft));
+      let top = rect.top - height - GAP_PX;
+      if (top < EDGE_PX) top = rect.bottom + GAP_PX;
+      const maxLeft = window.innerWidth - width - EDGE_PX;
+      const left = Math.max(EDGE_PX, Math.min(rect.left + rect.width / 2 - width / 2, maxLeft));
 
-    el.style.top = `${Math.round(top)}px`;
-    el.style.left = `${Math.round(left)}px`;
-    el.style.visibility = "visible";
-  };
+      el.style.top = `${Math.round(top)}px`;
+      el.style.left = `${Math.round(left)}px`;
+      el.style.visibility = "visible";
+    };
 
-  const onEnter = () => {
-    if (showTimer !== null) clearTimeout(showTimer);
-    showTimer = window.setTimeout(() => {
-      showTimer = null;
-      show();
-    }, SHOW_DELAY_MS);
-  };
+    const onEnter = () => {
+      if (showTimer !== null) clearTimeout(showTimer);
+      showTimer = window.setTimeout(() => {
+        showTimer = null;
+        show();
+      }, SHOW_DELAY_MS);
+    };
 
-  const onKeydown = (event: KeyboardEvent) => {
-    if (event.key === "Escape") hide();
-  };
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") hide();
+    };
 
-  hiders.add(hide);
-  watchViewport(true);
+    hiders.add(hide);
+    watchViewport(true);
 
-  node.addEventListener("pointerenter", onEnter);
-  node.addEventListener("pointerleave", hide);
-  node.addEventListener("focus", show);
-  node.addEventListener("blur", hide);
-  node.addEventListener("pointerdown", hide);
-  node.addEventListener("keydown", onKeydown);
+    node.addEventListener("pointerenter", onEnter);
+    node.addEventListener("pointerleave", hide);
+    node.addEventListener("focus", show);
+    node.addEventListener("blur", hide);
+    node.addEventListener("pointerdown", hide);
+    node.addEventListener("keydown", onKeydown);
 
-  return {
-    update(next: string) {
-      current = next;
-      if (tip?.style.visibility === "visible") show();
-    },
-    destroy() {
+    return () => {
       hide();
       tip?.remove();
       tip = null;
@@ -114,6 +111,6 @@ export function tooltip(node: HTMLElement, text: string) {
       node.removeEventListener("keydown", onKeydown);
       hiders.delete(hide);
       if (hiders.size === 0) watchViewport(false);
-    },
+    };
   };
 }

@@ -1,7 +1,9 @@
+import type { Attachment } from "svelte/attachments";
+
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function trapFocus(node: HTMLElement) {
+export const trapFocus: Attachment<HTMLElement> = (node) => {
   const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const focusable = () => Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE));
 
@@ -26,10 +28,8 @@ export function trapFocus(node: HTMLElement) {
 
   node.addEventListener("keydown", onKeydown);
 
-  return {
-    destroy() {
-      node.removeEventListener("keydown", onKeydown);
-      previouslyFocused?.focus();
-    },
+  return () => {
+    node.removeEventListener("keydown", onKeydown);
+    previouslyFocused?.focus();
   };
-}
+};

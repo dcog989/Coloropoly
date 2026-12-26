@@ -21,7 +21,7 @@ let { onClose }: Props = $props();
     role="dialog"
     aria-modal="true"
     aria-label="Color library"
-    use:trapFocus
+    {@attach trapFocus}
     transition:scale={{ duration: 300, easing: quadOut, start: 0.95 }}
   >
     <header class="z-10 mb-4 flex shrink-0 items-center justify-between">

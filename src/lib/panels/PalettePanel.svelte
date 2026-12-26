@@ -27,8 +27,8 @@ const removeRow = () => {
 };
 </script>
 
-<section class="panel" class:h-auto={collapsed}>
-  <div class="flex flex-col items-center justify-between gap-4 lg:flex-row" class:mb-6={!collapsed}>
+<section class={["panel", { "h-auto": collapsed }]}>
+  <div class={["flex flex-col items-center justify-between gap-4 lg:flex-row", { "mb-6": !collapsed }]}>
     <div class="flex w-full items-center justify-between gap-4 lg:contents">
       <h2 class="section-heading shrink-0 self-start lg:self-center">Palette</h2>
       <div class="shrink-0 lg:order-last">
@@ -69,7 +69,7 @@ const removeRow = () => {
             onclick={removeRow}
             disabled={engine.genSteps <= 4}
             class="icon-button-inset"
-            use:tooltip={"Remove Row"}
+            {@attach tooltip("Remove Row")}
             aria-label="Decrease steps"
           >
             <ListMinus class="size-4" />
@@ -79,7 +79,7 @@ const removeRow = () => {
             onclick={addRow}
             disabled={engine.genSteps >= 20}
             class="icon-button-inset"
-            use:tooltip={"Add Row"}
+            {@attach tooltip("Add Row")}
             aria-label="Increase steps"
           >
             <ListPlus class="size-4" />
@@ -91,7 +91,7 @@ const removeRow = () => {
         type="button"
         onclick={(e) => addAll(e)}
         class="icon-button"
-        use:tooltip={"Add all to paintbox"}
+        {@attach tooltip("Add all to paintbox")}
         aria-label="Add all to paintbox"
       >
         <LayersPlus class="size-4" />
@@ -99,7 +99,7 @@ const removeRow = () => {
     </div>
   </div>
 
-  <div id="palette-panel-body" class="grid grid-cols-4 gap-3" class:hidden={collapsed}>
+  <div id="palette-panel-body" class={["grid grid-cols-4 gap-3", { hidden: collapsed }]}>
     {#each engine.generated as swatch, i (swatch + i)}
       <Swatch color={swatch} index={i} />
     {/each}

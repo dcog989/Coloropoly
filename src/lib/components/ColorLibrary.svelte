@@ -215,7 +215,7 @@ function selectColor(hex: string) {
                 <div
                   class="size-10 shrink-0 rounded-sm border border-white/10 shadow-sm transition-transform [background:var(--item-bg)] group-hover:scale-110"
                   style:--item-bg={color.hex}
-                  use:tooltip={colorStore.formatColor(color.hex)}
+                  {@attach tooltip(colorStore.formatColor(color.hex))}
                 ></div>
                 <div class="min-w-0 flex-1">
                   <div class="truncate text-sm font-bold text-(--ui-text)">

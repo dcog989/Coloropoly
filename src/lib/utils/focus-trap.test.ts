@@ -12,17 +12,17 @@ const buildPanel = () => {
 };
 
 describe("trapFocus", () => {
-  it("focuses the first text field, else the first control, and restores the previous focus on destroy", () => {
+  it("focuses the first text field, else the first control, and restores the previous focus on cleanup", () => {
     const opener = document.createElement("button");
     document.body.append(opener);
     opener.focus();
 
     const { panel, middle } = buildPanel();
-    const action = trapFocus(panel);
+    const cleanup = trapFocus(panel);
 
     expect(document.activeElement).toBe(middle);
 
-    action.destroy();
+    cleanup?.();
 
     expect(document.activeElement).toBe(opener);
 
@@ -37,17 +37,17 @@ describe("trapFocus", () => {
     panel.append(first, second);
     document.body.append(panel);
 
-    const action = trapFocus(panel);
+    const cleanup = trapFocus(panel);
 
     expect(document.activeElement).toBe(first);
 
-    action.destroy();
+    cleanup?.();
     panel.remove();
   });
 
   it("wraps Tab at both ends", () => {
     const { panel, first, last } = buildPanel();
-    const action = trapFocus(panel);
+    const cleanup = trapFocus(panel);
 
     last.focus();
     panel.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
@@ -57,7 +57,7 @@ describe("trapFocus", () => {
     panel.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true }));
     expect(document.activeElement).toBe(last);
 
-    action.destroy();
+    cleanup?.();
     panel.remove();
   });
 });

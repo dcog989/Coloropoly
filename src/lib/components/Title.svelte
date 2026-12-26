@@ -13,7 +13,6 @@ let { name }: Props = $props();
 const blockSize = "w-10 h-10 lg:w-12 lg:h-12 text-lg md:text-xl lg:text-2xl";
 const gapSize = "gap-1 md:gap-1";
 
-let letters = $derived(name.toUpperCase().split(""));
 let container: HTMLDivElement;
 let content: HTMLDivElement;
 let overflow = $state(false);
@@ -43,6 +42,13 @@ const getBlockStyle = (index: number) => {
 
   return { bgColor, textColor };
 };
+
+let blocks = $derived(
+  name
+    .toUpperCase()
+    .split("")
+    .map((letter, i) => ({ letter, ...getBlockStyle(i) })),
+);
 
 function measure() {
   if (container && content) {
@@ -101,17 +107,20 @@ $effect(() => {
 
 <div
   bind:this={container}
-  class="w-full flex"
-  class:overflow-x-auto={reduceMotion}
-  class:overflow-hidden={!reduceMotion}
-  class:justify-center={!overflow}
+  class={[
+    "w-full flex",
+    {
+      "overflow-x-auto": reduceMotion,
+      "overflow-hidden": !reduceMotion,
+      "justify-center": !overflow,
+    },
+  ]}
 >
   <div bind:this={content} class="inline-flex whitespace-nowrap {gapSize}">
-    {#each letters as letter, i}
+    {#each blocks as { letter, bgColor, textColor }}
       {#if letter === " "}
         <div class="w-3 transition-all duration-1000 md:w-5"></div>
       {:else}
-        {@const style = getBlockStyle(i)}
         <span
           class="
                       inline-flex items-center justify-center
@@ -121,8 +130,8 @@ $effect(() => {
                       [background:var(--letter-bg)]
                       hover:scale-110 hover:rotate-2
                     "
-          style:--letter-bg={style.bgColor}
-          style:--letter-text={style.textColor}
+          style:--letter-bg={bgColor}
+          style:--letter-text={textColor}
         >
           {letter}
         </span>
