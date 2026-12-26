@@ -210,9 +210,16 @@ const getApcaRating = (score: number) => {
   <div class="grid grid-cols-2 gap-4">
     <!-- APCA Details -->
     <div class="space-y-2 rounded-xl border border-(--ui-border) bg-(--ui-bg) p-4">
-      <div class="flex items-baseline justify-between">
+      <div class="flex items-center justify-between">
         <span class="section-heading">APCA</span>
-        <span class="text-xl font-black">{customColorError ? "--" : currentApca}</span>
+        <span class="flex items-center gap-1 text-xl font-black">
+          {#if !customColorError && currentApca < 30}
+            <X class="size-5 text-red-500" />
+          {:else if !customColorError && currentApca >= 75}
+            <Check class="size-5 text-green-500" />
+          {/if}
+          {customColorError ? "--" : currentApca}
+        </span>
       </div>
       <div class="mt-1 border-t border-(--ui-border) pt-2 text-sm font-medium opacity-70">
         {customColorError ? "Invalid color format" : getApcaRating(currentApca)}
@@ -221,9 +228,16 @@ const getApcaRating = (score: number) => {
 
     <!-- WCAG Ratio Details -->
     <div class="space-y-2 rounded-xl border border-(--ui-border) bg-(--ui-bg) p-4">
-      <div class="flex items-baseline justify-between">
+      <div class="flex items-center justify-between">
         <span class="section-heading">WCAG</span>
-        <span class="text-xl font-black">{customColorError ? "--" : displayRatio}:1</span>
+        <span class="flex items-center gap-1 text-xl font-black">
+          {#if !customColorError && wcagScore === "fail"}
+            <X class="size-5 text-red-500" />
+          {:else if !customColorError && wcagScore === "AAA"}
+            <Check class="size-5 text-green-500" />
+          {/if}
+          {customColorError ? "--" : displayRatio}:1
+        </span>
       </div>
 
       <div class="mt-1 flex justify-between border-t border-(--ui-border) pt-2">
