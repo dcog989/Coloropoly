@@ -1,6 +1,6 @@
 {
   "name": "coloropoly",
-  "description": "Color toolbox: picker, palette, paintbox, image analyser, color sets.",
+  "description": "Color toolbox: picker, mixer, palette, image analyser, color sets.",
   "version": "3.15.1",
   "private": true,
   "type": "module",

@@ -1,6 +1,6 @@
 import { colordx } from "@colordx/core";
 import { describe, expect, it } from "vitest";
-import { generateHarmony, generateScale, isHarmonyMode } from "./generate";
+import { generateHarmony, generateScale, isHarmonyMode } from "./mixer";
 
 const toOklch = (hex: string) => colordx(hex).toOklch();
 

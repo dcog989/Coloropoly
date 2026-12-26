@@ -19,7 +19,7 @@
 - `src/App.svelte` — shell, theme bootstrap, URL hash color sync, Color Sets section mount
 - `src/lib/context.ts` — `getApp()` accessor for the root store
 - `src/lib/stores/*.svelte.ts` — runes state: `root` (app facade), `color`, `engine`, `image`, `palette` (localStorage), `theme` (localStorage), `toast`
-- `src/lib/panels/*.svelte` — picker, generate, image, contrast, palette panels
+- `src/lib/panels/*.svelte` — picker, mixer, image, contrast, palette panels
 - `src/lib/modals/*.svelte` — export, search, info dialogs
 - `src/lib/components/*.svelte` — sliders, swatches, grid, title, toast
 - `src/lib/utils/strategies.ts` — export strategies (code + visual) with named palette support
@@ -30,7 +30,7 @@
 - `src/lib/components/ColorBlindFilters.svelte` — color-vision simulation SVG filters
 - `src/lib/utils/import-strategies.ts` — DTCG JSON and GPL palette import
 - `src/lib/utils/formatters.ts` — color parsing and value formatting
-- `src/lib/utils/generate.ts`, `image-palette.ts`, `color-clusters.ts`, `text-contrast.ts` — pure logic
+- `src/lib/utils/mixer.ts`, `image-palette.ts`, `color-clusters.ts`, `text-contrast.ts` — pure logic
 - `src/lib/utils/format.test.ts` — tests; every logic util has a colocated `.test.ts`
 - `src/lib/workers/color-analysis.ts` — image analysis worker (histogram clustering)
 - `src/lib/workers/color-name-search.ts` — color name search worker

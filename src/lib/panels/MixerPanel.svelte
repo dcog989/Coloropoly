@@ -10,29 +10,29 @@ import { tooltip } from "../utils/tooltip";
 
 const app = getApp();
 const { engine, toast } = app;
-let collapsed = $state(app.panels.isCollapsed(PANEL_IDS.GENERATE));
-$effect(() => app.panels.setCollapsed(PANEL_IDS.GENERATE, collapsed));
+let collapsed = $state(app.panels.isCollapsed(PANEL_IDS.MIXER));
+$effect(() => app.panels.setCollapsed(PANEL_IDS.MIXER, collapsed));
 
 const addAll = (e?: MouseEvent) => {
-  if (app.addColors(engine.generated) === null) return;
+  if (app.addColors(engine.mixerColors) === null) return;
   toast.showAt("Added All to Palette", e);
 };
 
 const addRow = () => {
-  engine.genSteps = Math.min(20, engine.genSteps + 4);
+  engine.mixerSteps = Math.min(20, engine.mixerSteps + 4);
 };
 
 const removeRow = () => {
-  engine.genSteps = Math.max(4, engine.genSteps - 4);
+  engine.mixerSteps = Math.max(4, engine.mixerSteps - 4);
 };
 </script>
 
 <section class={["panel", { "h-auto": collapsed }]}>
   <div class={["flex flex-col items-center justify-between gap-4 lg:flex-row", { "mb-6": !collapsed }]}>
     <div class="flex w-full items-center justify-between gap-4 lg:contents">
-      <h2 class="section-heading shrink-0 self-start lg:self-center">Generate</h2>
+      <h2 class="section-heading shrink-0 self-start lg:self-center">Mixer</h2>
       <div class="shrink-0 lg:order-last">
-        <CollapseToggle bind:collapsed label="Generate" controls="generate-panel-body" />
+        <CollapseToggle bind:collapsed label="Mixer" controls="mixer-panel-body" />
       </div>
     </div>
 
@@ -40,9 +40,9 @@ const removeRow = () => {
       class="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 lg:order-2 lg:ml-auto lg:w-auto lg:flex-1 lg:flex-nowrap"
     >
       <select
-        id="generateVariable"
-        bind:value={engine.genAxis}
-        aria-label="Generation variable"
+        id="mixerVariable"
+        bind:value={engine.mixerAxis}
+        aria-label="Mixer variable"
         class="select-control min-w-0 truncate"
       >
         <optgroup label="Variables">
@@ -67,7 +67,7 @@ const removeRow = () => {
           <button
             type="button"
             onclick={removeRow}
-            disabled={engine.genSteps <= 4}
+            disabled={engine.mixerSteps <= 4}
             class="icon-button-inset"
             {@attach tooltip("Remove Row")}
             aria-label="Decrease steps"
@@ -77,7 +77,7 @@ const removeRow = () => {
           <button
             type="button"
             onclick={addRow}
-            disabled={engine.genSteps >= 20}
+            disabled={engine.mixerSteps >= 20}
             class="icon-button-inset"
             {@attach tooltip("Add Row")}
             aria-label="Increase steps"
@@ -99,8 +99,8 @@ const removeRow = () => {
     </div>
   </div>
 
-  <div id="generate-panel-body" class={["grid grid-cols-4 gap-3", { hidden: collapsed }]}>
-    {#each engine.generated as swatch, i (swatch + i)}
+  <div id="mixer-panel-body" class={["grid grid-cols-4 gap-3", { hidden: collapsed }]}>
+    {#each engine.mixerColors as swatch, i (swatch + i)}
       <Swatch color={swatch} index={i} />
     {/each}
   </div>

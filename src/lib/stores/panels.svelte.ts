@@ -15,7 +15,7 @@ export class PanelStore {
     [PANEL_IDS.IMAGE]: readStored(PANEL_IDS.IMAGE),
     [PANEL_IDS.CONTRAST]: readStored(PANEL_IDS.CONTRAST),
     [PANEL_IDS.COLOR_SETS]: readStored(PANEL_IDS.COLOR_SETS),
-    [PANEL_IDS.GENERATE]: readStored(PANEL_IDS.GENERATE),
+    [PANEL_IDS.MIXER]: readStored(PANEL_IDS.MIXER),
     [PANEL_IDS.PALETTE]: readStored(PANEL_IDS.PALETTE),
   });
 

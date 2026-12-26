@@ -1,4 +1,4 @@
-import { type GenerationMode, generateHarmony, generateScale, isHarmonyMode } from "../utils/generate";
+import { generateHarmony, generateScale, isHarmonyMode, type MixerMode } from "../utils/mixer";
 import { ManagedWorker } from "../utils/worker-manager";
 import type { WorkerRequest, WorkerResponse } from "../workers/color-name-search";
 import ColorNameSearchWorker from "../workers/color-name-search.ts?worker";
@@ -15,29 +15,29 @@ export class EngineStore {
   #pendingSearch: { l: number; c: number; h: number; alpha: number } | null = null;
   #colorStore: ColorStore;
 
-  genSteps = $state(8);
-  genAxis = $state<GenerationMode>("l");
+  mixerSteps = $state(8);
+  mixerAxis = $state<MixerMode>("l");
 
   constructor(colorStore: ColorStore) {
     this.#colorStore = colorStore;
   }
 
-  #isHarmonyMode = $derived(isHarmonyMode(this.genAxis));
+  #isHarmonyMode = $derived(isHarmonyMode(this.mixerAxis));
 
   get isHarmonyMode(): boolean {
     return this.#isHarmonyMode;
   }
 
-  #generated = $derived.by((): string[] => {
-    const axis = this.genAxis;
+  #mixerColors = $derived.by((): string[] => {
+    const axis = this.mixerAxis;
     if (isHarmonyMode(axis)) {
       return generateHarmony(this.#getBaseColor(), axis);
     }
-    return generateScale(this.#getBaseColor(), axis, this.genSteps);
+    return generateScale(this.#getBaseColor(), axis, this.mixerSteps);
   });
 
-  get generated(): string[] {
-    return this.#generated;
+  get mixerColors(): string[] {
+    return this.#mixerColors;
   }
 
   init() {

@@ -12,8 +12,8 @@ import InfoModal from "./lib/modals/InfoModal.svelte";
 import SearchModal from "./lib/modals/SearchModal.svelte";
 import ColorPickerPanel from "./lib/panels/ColorPickerPanel.svelte";
 import ContrastPanel from "./lib/panels/ContrastPanel.svelte";
-import GeneratePanel from "./lib/panels/GeneratePanel.svelte";
 import ImagePanel from "./lib/panels/ImagePanel.svelte";
+import MixerPanel from "./lib/panels/MixerPanel.svelte";
 import PalettePanel from "./lib/panels/PalettePanel.svelte";
 import { RootStore } from "./lib/stores/root.svelte";
 import { usesDarkText } from "./lib/utils/text-contrast";
@@ -218,7 +218,7 @@ const showInfo = (key: keyof typeof infoContent) => {
       class="min-h-0 flex flex-col gap-4 items-center justify-center sm:gap-6 md:flex-row md:items-stretch md:gap-8 min-[1920px]:col-start-2 min-[1920px]:col-span-2 min-[1920px]:row-start-1"
     >
       <div class="min-h-0 min-w-0 w-full max-w-[600px] max-h-[48rem]">
-        <GeneratePanel />
+        <MixerPanel />
       </div>
 
       <div class="min-h-0 min-w-0 w-full max-w-[500px] max-h-[48rem]">

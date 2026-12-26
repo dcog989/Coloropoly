@@ -19,7 +19,7 @@ export const PANEL_IDS = {
   IMAGE: "image",
   CONTRAST: "contrast",
   COLOR_SETS: "color-sets",
-  GENERATE: "generate",
+  MIXER: "mixer",
   PALETTE: "palette",
 } as const;
 

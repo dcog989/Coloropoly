@@ -2,7 +2,7 @@ import { colordx } from "@colordx/core";
 import { getMaxSrgbChroma } from "./color-format";
 import "./color-plugins";
 
-export type GenerationAxis = "l" | "c" | "h" | "a";
+export type MixerAxis = "l" | "c" | "h" | "a";
 
 export type HarmonyType =
   | "complementary"
@@ -13,9 +13,9 @@ export type HarmonyType =
   | "tetradic"
   | "rectangle";
 
-export type GenerationMode = HarmonyType | GenerationAxis;
+export type MixerMode = HarmonyType | MixerAxis;
 
-export interface GenerationColor {
+export interface MixerColor {
   l: number;
   c: number;
   h: number;
@@ -42,11 +42,11 @@ const CHROMA_MAX = 0.2;
 const CHROMA_MIN_SPAN = 0.08;
 const CHROMA_BASE_FACTOR = 1.5;
 
-export function isHarmonyMode(mode: GenerationMode): mode is HarmonyType {
+export function isHarmonyMode(mode: MixerMode): mode is HarmonyType {
   return mode in HARMONY_TYPES;
 }
 
-export function generateHarmony(baseColor: GenerationColor, type: HarmonyType): string[] {
+export function generateHarmony(baseColor: MixerColor, type: HarmonyType): string[] {
   return colordx(baseColor)
     .harmonies(type, { space: "oklch" })
     .map((color) => {
@@ -57,7 +57,7 @@ export function generateHarmony(baseColor: GenerationColor, type: HarmonyType): 
     });
 }
 
-export function generateScale(baseColor: GenerationColor, axis: GenerationAxis, steps: number): string[] {
+export function generateScale(baseColor: MixerColor, axis: MixerAxis, steps: number): string[] {
   if (steps < MIN_STEPS) steps = MIN_STEPS;
   if (steps > MAX_STEPS) steps = MAX_STEPS;
 
