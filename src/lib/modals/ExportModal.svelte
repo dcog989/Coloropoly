@@ -1,10 +1,14 @@
 <script lang="ts">
+import Copy from "@lucide/svelte/icons/copy";
+import DecimalsArrowLeft from "@lucide/svelte/icons/decimals-arrow-left";
+import DecimalsArrowRight from "@lucide/svelte/icons/decimals-arrow-right";
 import { quadOut } from "svelte/easing";
 import { fade, scale } from "svelte/transition";
 import { getApp } from "../context";
 import { trapFocus } from "../utils/focus-trap";
 import type { ExportFormat } from "../utils/formatters";
 import { exportCode, exportCodeFile, strategies } from "../utils/strategies";
+import { tooltip } from "../utils/tooltip";
 
 interface Props {
   onClose: () => void;
@@ -15,13 +19,13 @@ let { onClose }: Props = $props();
 const app = getApp();
 
 let exportFormat = $state<ExportFormat>("oklch");
+let precise = $state(app.precision === "precise");
 
 const exports = $derived.by(() =>
   Object.entries(strategies).map(([key, strategy]) => ({
     key,
     name: strategy.name,
-    extension: strategy.extension,
-    content: exportCode(app, key, exportFormat),
+    content: exportCode(app, key, exportFormat, precise),
   })),
 );
 </script>
@@ -48,6 +52,20 @@ const exports = $derived.by(() =>
           <option value="hsl">HSL</option>
           <option value="rgb">RGB</option>
         </select>
+        <button
+          type="button"
+          onclick={() => (precise = !precise)}
+          class="icon-button p-1.5"
+          aria-label="Toggle export number precision"
+          aria-pressed={precise}
+          {@attach tooltip(precise ? "Precise → Practical" : "Practical → Precise")}
+        >
+          {#if precise}
+            <DecimalsArrowRight class="size-4" />
+          {:else}
+            <DecimalsArrowLeft class="size-4" />
+          {/if}
+        </button>
         <button type="button" onclick={onClose} class="modal-close" aria-label="Close">×</button>
       </div>
     </header>
@@ -58,31 +76,26 @@ const exports = $derived.by(() =>
             <span class="sub-label">{exportItem.name}</span>
             <button
               type="button"
-              onclick={(e) => app.copy(exportItem.content, e)}
-              class="small-button value-button group border-transparent hover:border-(--ui-border) hover:bg-(--ui-bg)"
+              onclick={() => exportCodeFile(app, exportItem.key, exportFormat, precise)}
+              class="small-button shrink-0 border-(--ui-border) hover:border-(--current-color) hover:bg-(--current-color) hover:text-on-current"
             >
-              <span class="shrink-0 text-(--current-color)">Copy</span>
-              <span class="value-reveal">
-                <span class="value-reveal-inner">
-                  <span class="ml-2 max-w-40 truncate text-(--ui-text-muted) font-mono font-normal normal-case"
-                    >{exportItem.content}</span
-                  >
-                </span>
-              </span>
+              Download
             </button>
-            {#if exportItem.extension}
-              <button
-                type="button"
-                onclick={() => exportCodeFile(app, exportItem.key, exportFormat)}
-                class="small-button shrink-0 border-(--ui-border) hover:border-(--current-color) hover:bg-(--current-color) hover:text-on-current"
-              >
-                Download
-              </button>
-            {/if}
           </div>
-          <pre
-            class="max-h-50 overflow-auto rounded-2xl border border-(--ui-border) bg-(--ui-bg) p-4 font-mono text-xs md:p-6"
-          >{exportItem.content}</pre>
+          <div class="relative">
+            <pre
+              class="max-h-50 overflow-auto rounded-2xl border border-(--ui-border) bg-(--ui-bg) p-4 pr-14 font-mono text-xs md:p-6 md:pr-14"
+            >{exportItem.content}</pre>
+            <button
+              type="button"
+              onclick={(e) => app.copy(exportItem.content, e)}
+              class="icon-button absolute top-4 right-4 cursor-pointer"
+              aria-label="Copy {exportItem.name}"
+              {@attach tooltip(`Copy ${exportItem.name}`)}
+            >
+              <Copy class="size-4" />
+            </button>
+          </div>
         </div>
       {/each}
     </div>

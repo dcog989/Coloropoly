@@ -165,6 +165,15 @@ describe("color source helpers", () => {
   it("builds a safe filename from the closest name", () => {
     expect(generateFilename(rootWith([], "Fuzzy Wuzzy!"), "css")).toBe("Coloropoly-Fuzzy-Wuzzy.css");
   });
+
+  it("names paintbox exports with a timestamp", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 26, 9, 50, 42));
+
+    expect(generateFilename(rootWith([{ css: "#ff0000" }]), "css")).toBe("paintbox-20261226-095042.css");
+
+    vi.useRealTimers();
+  });
 });
 
 describe("named color sources", () => {
@@ -244,8 +253,13 @@ describe("exportCodeFile", () => {
     click.mockRestore();
   });
 
-  it("throws for a strategy without a file format", () => {
-    expect(() => exportCodeFile(root, "css", "hex")).toThrow(/no file format/);
+  it("downloads CSS variables now that it has a file format", () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    exportCodeFile(root, "css", "hex");
+
+    expect(click).toHaveBeenCalled();
+    click.mockRestore();
   });
 
   it("downloads Android XML now that it has a file format", () => {

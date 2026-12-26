@@ -56,7 +56,18 @@ export function generateColorLabel(index: number, source: ColorSource): string {
   return source.colors[index]?.name ?? generateColorName(index, source);
 }
 
+const pad = (value: number): string => String(value).padStart(2, "0");
+
+const formatTimestamp = (date: Date): string => {
+  const day = `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
+  const time = `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+  return `${day}-${time}`;
+};
+
 export function generateFilename(root: RootStore, extension: string): string {
+  if (root.paintbox.items.length > 0) {
+    return `paintbox-${formatTimestamp(new Date())}.${extension}`;
+  }
   const name = resolveClosestName(root.engine.closestName, root.color.hex);
   const safeName = name.replace(/\s+/g, "-").replace(/[^a-zA-Z0-9-]/g, "");
   return `Coloropoly-${safeName}.${extension}`;
@@ -73,8 +84,8 @@ export function downloadFile(content: string | Blob, filename: string, mimeType?
 
 interface ExportStrategy {
   name: string;
-  extension?: string;
-  mimeType?: string;
+  extension: string;
+  mimeType: string;
   format(source: ColorSource, exportFormat: ExportFormat, precise?: boolean): string;
 }
 
@@ -87,6 +98,8 @@ export interface VisualExportStrategy {
 }
 
 interface VariablesOptions {
+  extension: string;
+  mimeType: string;
   header?: string;
   wrapper?: [open: string, close: string];
 }
@@ -94,9 +107,11 @@ interface VariablesOptions {
 const variablesStrategy = (
   name: string,
   prefix: string,
-  { header, wrapper }: VariablesOptions = {},
+  { extension, mimeType, header, wrapper }: VariablesOptions,
 ): ExportStrategy => ({
   name,
+  extension,
+  mimeType,
   format(source, exportFormat, precise = false) {
     const lines = header ? [header] : [];
     const body = source.colors.map(
@@ -109,6 +124,8 @@ const variablesStrategy = (
 
 class TailwindExportStrategy implements ExportStrategy {
   name = "Tailwind Config";
+  extension = "js";
+  mimeType = "text/javascript";
   format(source: ColorSource, exportFormat: ExportFormat, precise = false): string {
     const lines = ["export default {", "  theme: {", "    extend: {", "      colors: {"];
     source.colors.forEach((item, i) => {
@@ -238,12 +255,20 @@ class GplExportStrategy implements ExportStrategy {
 export type ExportStrategyName = "css" | "tailwind" | "xml" | "json" | "scss" | "less" | "csv" | "dtcg" | "gpl";
 
 export const strategies: Record<ExportStrategyName, ExportStrategy> = {
-  css: variablesStrategy("CSS Variables", "--", { wrapper: [":root {", "}"] }),
+  css: variablesStrategy("CSS Variables", "--", {
+    extension: "css",
+    mimeType: "text/css",
+    wrapper: [":root {", "}"],
+  }),
   tailwind: new TailwindExportStrategy(),
   xml: new AndroidXmlExportStrategy(),
   json: new JsonExportStrategy(),
-  scss: variablesStrategy("SCSS Variables", "$", { header: "// Color Variables" }),
-  less: variablesStrategy("Less Variables", "@"),
+  scss: variablesStrategy("SCSS Variables", "$", {
+    extension: "scss",
+    mimeType: "text/x-scss",
+    header: "// Color Variables",
+  }),
+  less: variablesStrategy("Less Variables", "@", { extension: "less", mimeType: "text/x-less" }),
   csv: new CsvExportStrategy(),
   dtcg: new DtcgExportStrategy(),
   gpl: new GplExportStrategy(),
@@ -264,15 +289,24 @@ export function exportSource(
   return getStrategy(strategyName).format(source, format, precise);
 }
 
-export function exportCode(root: RootStore, strategyName: string, format: ExportFormat = "oklch"): string {
-  return exportSource(getColorSource(root), strategyName, format, isPrecise(root));
+export function exportCode(
+  root: RootStore,
+  strategyName: string,
+  format: ExportFormat = "oklch",
+  precise = isPrecise(root),
+): string {
+  return exportSource(getColorSource(root), strategyName, format, precise);
 }
 
-export function exportCodeFile(root: RootStore, strategyName: string, format: ExportFormat = "oklch"): void {
+export function exportCodeFile(
+  root: RootStore,
+  strategyName: string,
+  format: ExportFormat = "oklch",
+  precise = isPrecise(root),
+): void {
   const strategy = getStrategy(strategyName);
-  if (!strategy.extension) throw new Error(`Export strategy has no file format: ${strategyName}`);
   downloadFile(
-    strategy.format(getColorSource(root), format, isPrecise(root)),
+    strategy.format(getColorSource(root), format, precise),
     generateFilename(root, strategy.extension),
     strategy.mimeType,
   );
