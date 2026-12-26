@@ -112,6 +112,13 @@ const getApcaRating = (score: number) => {
   if (score >= 30) return "'Spot' / disabled text only.";
   return "Fail for all.";
 };
+
+const getWcagRating = (score: string) => {
+  if (score === "AAA") return "Good for all text.";
+  if (score === "AA") return "Good for normal and large text.";
+  if (score === "AA large") return "Good for large text only.";
+  return "Fails for all text.";
+};
 </script>
 
 <div class="flex h-full flex-col gap-3" bind:this={rootEl}>
@@ -256,31 +263,8 @@ const getApcaRating = (score: number) => {
         </span>
       </div>
 
-      <div class="mt-1 flex justify-between border-t border-(--ui-border) pt-2">
-        <div class="flex flex-col items-center gap-1">
-          <span class="sub-label">AA Lg</span>
-          {#if wcagPass.large}
-            <Check class="size-4 text-green-500" />
-          {:else}
-            <X class="size-4 text-red-500 opacity-70" />
-          {/if}
-        </div>
-        <div class="flex flex-col items-center gap-1">
-          <span class="sub-label">AA</span>
-          {#if wcagPass.aa}
-            <Check class="size-4 text-green-500" />
-          {:else}
-            <X class="size-4 text-red-500 opacity-70" />
-          {/if}
-        </div>
-        <div class="flex flex-col items-center gap-1">
-          <span class="sub-label">AAA</span>
-          {#if wcagPass.aaa}
-            <Check class="size-4 text-green-500" />
-          {:else}
-            <X class="size-4 text-red-500 opacity-70" />
-          {/if}
-        </div>
+      <div class="mt-1 border-t border-(--ui-border) pt-2 text-sm font-medium opacity-70">
+        {customColorError ? "Invalid color format" : getWcagRating(wcagScore)}
       </div>
     </div>
   </div>
