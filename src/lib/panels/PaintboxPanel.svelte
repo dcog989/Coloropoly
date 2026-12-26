@@ -39,7 +39,7 @@ const handleImport = async (e: Event) => {
   }
 
   try {
-    const colors = parsePaletteFile(file.name, await file.text());
+    const colors = parsePaletteFile(file.name, new Uint8Array(await file.arrayBuffer()));
     const toAdd = colors.slice(-PAINTBOX.MAX_COLORS);
     const dropped = app.addColors(toAdd);
     if (dropped === null) return;
@@ -142,7 +142,14 @@ const sortOptions: { label: string; value: PaintboxSortMode }[] = [
     <div class="space-y-3">
       <h3 class="section-heading">Import</h3>
       <input bind:this={fileInput} type="file" accept={PALETTE_FILE.ACCEPT} class="hidden" onchange={handleImport}>
-      <button type="button" onclick={() => fileInput?.click()} class="action-button">DTCG JSON / GIMP GPL</button>
+      <button
+        type="button"
+        onclick={() => fileInput?.click()}
+        class="action-button"
+        {@attach tooltip("DTCG JSON, GIMP GPL, Adobe ASE, CSS variables, or hex list")}
+      >
+        Import Palette
+      </button>
     </div>
   </div>
 </section>

@@ -35,5 +35,5 @@ export const EXPORT = {
 // Palette file import/export
 export const PALETTE_FILE = {
   MAX_SIZE: 5 * 1024 * 1024, // 5MB
-  ACCEPT: ".json,.gpl,application/json,text/plain",
+  ACCEPT: ".json,.gpl,.ase,.css,.hex,.txt,application/json,text/plain,text/css,application/octet-stream",
 } as const;

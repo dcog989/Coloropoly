@@ -2,10 +2,16 @@ import { type AnyColor, colordx } from "@colordx/core";
 import { safeColor } from "./formatters";
 import "./color-plugins";
 
+export type PaletteData = string | Uint8Array;
+
 export interface ImportStrategy {
   name: string;
-  parse(text: string): string[];
+  parse(data: PaletteData): string[];
 }
+
+const decoder = new TextDecoder();
+
+const toText = (data: PaletteData): string => (typeof data === "string" ? data : decoder.decode(data));
 
 type DtcgComponent = number | "none";
 
@@ -109,18 +115,17 @@ const collectDtcgColors = (root: unknown, out: string[]): void => {
   }
 };
 
-const parseDtcg = (text: string): string[] => {
-  const data = JSON.parse(text);
+const parseDtcg = (data: PaletteData): string[] => {
   const colors: string[] = [];
-  collectDtcgColors(data, colors);
+  collectDtcgColors(JSON.parse(toText(data)), colors);
   return colors;
 };
 
 const GPL_ROW = /^\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})(?:\s+.*)?$/;
 
-const parseGpl = (text: string): string[] => {
+const parseGpl = (data: PaletteData): string[] => {
   const colors: string[] = [];
-  for (const line of text.split(/\r?\n/)) {
+  for (const line of toText(data).split(/\r?\n/)) {
     if (!line.trim() || line.trimStart().startsWith("#")) continue;
     const match = GPL_ROW.exec(line);
     if (!match) continue;
@@ -131,29 +136,153 @@ const parseGpl = (text: string): string[] => {
   return colors;
 };
 
+const ASE_MAGIC = "ASEF";
+const ASE_COLOR_BLOCK = 0x0001;
+const ASE_HEADER_SIZE = 12;
+const ASE_BLOCK_HEADER_SIZE = 6;
+const ASE_COMPONENT_COUNTS: Record<string, number> = {
+  "RGB ": 3,
+  CMYK: 4,
+  "LAB ": 3,
+  Gray: 1,
+};
+
+const hasAseMagic = (data: PaletteData): boolean => {
+  if (typeof data === "string") return data.startsWith(ASE_MAGIC);
+  return data[0] === 0x41 && data[1] === 0x53 && data[2] === 0x45 && data[3] === 0x46;
+};
+
+const aseColorToCss = (model: string, components: number[]): string | null => {
+  const [c0 = 0, c1 = 0, c2 = 0, c3 = 0] = components;
+  switch (model) {
+    case "RGB ":
+      return colordx({ r: c0 * 255, g: c1 * 255, b: c2 * 255 }).toHex();
+    case "Gray":
+      return colordx({ r: c0 * 255, g: c0 * 255, b: c0 * 255 }).toHex();
+    case "CMYK":
+      return colordx({
+        r: 255 * (1 - c0) * (1 - c3),
+        g: 255 * (1 - c1) * (1 - c3),
+        b: 255 * (1 - c2) * (1 - c3),
+      }).toHex();
+    case "LAB ":
+      return colordx({ l: c0, a: c1, b: c2, colorSpace: "lab" }).toHex();
+    default:
+      return null;
+  }
+};
+
+const parseAse = (data: PaletteData): string[] => {
+  const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes.byteLength < ASE_HEADER_SIZE || !hasAseMagic(bytes)) {
+    throw new Error("Invalid ASE header");
+  }
+
+  const blockCount = view.getUint32(8, false);
+  const colors: string[] = [];
+  let offset = ASE_HEADER_SIZE;
+
+  for (let i = 0; i < blockCount; i++) {
+    if (offset + ASE_BLOCK_HEADER_SIZE > bytes.byteLength) break;
+    const blockType = view.getUint16(offset, false);
+    const blockLength = view.getUint32(offset + 2, false);
+    const blockStart = offset + ASE_BLOCK_HEADER_SIZE;
+    const blockEnd = blockStart + blockLength;
+    if (blockEnd > bytes.byteLength) break;
+
+    if (blockType === ASE_COLOR_BLOCK && blockStart + 2 <= blockEnd) {
+      const nameLength = view.getUint16(blockStart, false);
+      // The name is UTF-16BE, length includes the null terminator.
+      const modelOffset = blockStart + 2 + nameLength * 2;
+      if (modelOffset + 4 <= blockEnd) {
+        let model = "";
+        for (let j = 0; j < 4; j++) model += String.fromCharCode(bytes[modelOffset + j] ?? 0);
+        const componentCount = ASE_COMPONENT_COUNTS[model];
+        const componentsEnd = modelOffset + 4 + (componentCount ?? 0) * 4;
+        if (componentCount !== undefined && componentsEnd <= blockEnd) {
+          const components: number[] = [];
+          for (let j = 0; j < componentCount; j++) {
+            components.push(view.getFloat32(modelOffset + 4 + j * 4, false));
+          }
+          const css = aseColorToCss(model, components);
+          if (css) colors.push(css);
+        }
+      }
+    }
+
+    offset = blockEnd;
+  }
+
+  return colors;
+};
+
+const parseCssVariables = (data: PaletteData): string[] => {
+  const colors: string[] = [];
+  const pattern = /--[\w-]+\s*:\s*([^;}\n]+)/g;
+  for (const match of toText(data).matchAll(pattern)) {
+    const value = match[1]?.replace(/!important\s*$/i, "").trim() ?? "";
+    const css = toCss(value);
+    if (css) colors.push(css);
+  }
+  return colors;
+};
+
+const HEX_LINE =
+  /^\s*(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:[0-9a-f]{6}|[0-9a-f]{8}))(?![0-9a-f])/i;
+
+const parseHexList = (data: PaletteData): string[] => {
+  const colors: string[] = [];
+  for (const line of toText(data).split(/\r?\n/)) {
+    const match = HEX_LINE.exec(line);
+    if (!match) continue;
+    const token = match[0].trim();
+    const css = toCss(token.startsWith("#") ? token : `#${token}`);
+    if (css) colors.push(css);
+  }
+  return colors;
+};
+
+const isHexList = (text: string): boolean => {
+  const lines = text.split(/\r?\n/).filter((line) => line.trim().length > 0);
+  return lines.length > 0 && lines.every((line) => HEX_LINE.test(line));
+};
+
 export const importStrategies = {
   dtcg: { name: "DTCG Design Tokens", parse: parseDtcg },
   gpl: { name: "GIMP Palette", parse: parseGpl },
+  ase: { name: "Adobe Swatch Exchange", parse: parseAse },
+  css: { name: "CSS Custom Properties", parse: parseCssVariables },
+  hex: { name: "Hex Color List", parse: parseHexList },
 } satisfies Record<string, ImportStrategy>;
 
-export function resolveImportStrategy(filename: string, text: string): ImportStrategy | null {
+export function resolveImportStrategy(filename: string, data: PaletteData): ImportStrategy | null {
   const lower = filename.toLowerCase();
+  if (lower.endsWith(".ase") || hasAseMagic(data)) return importStrategies.ase;
   if (lower.endsWith(".gpl")) return importStrategies.gpl;
   if (lower.endsWith(".json")) return importStrategies.dtcg;
+  if (lower.endsWith(".css")) return importStrategies.css;
+  if (lower.endsWith(".hex")) return importStrategies.hex;
+
+  const text = toText(data);
   if (/^\s*GIMP Palette/i.test(text)) return importStrategies.gpl;
   if (/^\s*[{[]/.test(text)) return importStrategies.dtcg;
+  if (/--[\w-]+\s*:\s*[^;}\n]+/.test(text)) return importStrategies.css;
+  if (isHexList(text)) return importStrategies.hex;
   return null;
 }
 
-export function parsePaletteFile(filename: string, text: string): string[] {
-  const strategy = resolveImportStrategy(filename, text);
+export function parsePaletteFile(filename: string, data: PaletteData): string[] {
+  const strategy = resolveImportStrategy(filename, data);
   if (!strategy) {
-    throw new Error("Unsupported palette file. Use a DTCG .json or GIMP .gpl file.");
+    throw new Error(
+      "Unsupported palette file. Use DTCG .json, GIMP .gpl, Adobe .ase, CSS custom properties, or a hex list.",
+    );
   }
 
   let colors: string[];
   try {
-    colors = strategy.parse(text);
+    colors = strategy.parse(data);
   } catch {
     throw new Error(`Could not parse ${filename} as ${strategy.name}.`);
   }
