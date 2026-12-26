@@ -105,12 +105,12 @@ const apcaIcons = $derived([currentApca >= 30, currentApca >= 45, currentApca >=
 let displayRatio = $derived(Math.floor(currentWcag * 10) / 10);
 
 const getApcaRating = (score: number) => {
-  if (score >= 90) return "Excellent for all.";
-  if (score >= 75) return "Good for all.";
-  if (score >= 60) return "OK for large text + headlines.";
-  if (score >= 45) return "Poor for text, OK for large headlines.";
-  if (score >= 30) return "'Spot' / disabled text only.";
-  return "Fail for all.";
+  if (score >= 90) return "Excellent for all text.";
+  if (score >= 75) return "Good for all text.";
+  if (score >= 60) return "OK for large text.";
+  if (score >= 45) return "OK for large headlines only.";
+  if (score >= 30) return "For spot or disabled text only.";
+  return "Fails for all text.";
 };
 
 const getWcagRating = (score: string) => {
