@@ -1,4 +1,4 @@
-import { type GenerationMode, generateHarmony, generatePalette, isHarmonyMode } from "../utils/palette";
+import { type GenerationMode, generateHarmony, generateScale, isHarmonyMode } from "../utils/generate";
 import { ManagedWorker } from "../utils/worker-manager";
 import type { WorkerRequest, WorkerResponse } from "../workers/color-name-search";
 import ColorNameSearchWorker from "../workers/color-name-search.ts?worker";
@@ -33,7 +33,7 @@ export class EngineStore {
     if (isHarmonyMode(axis)) {
       return generateHarmony(this.#getBaseColor(), axis);
     }
-    return generatePalette(this.#getBaseColor(), axis, this.genSteps);
+    return generateScale(this.#getBaseColor(), axis, this.genSteps);
   });
 
   get generated(): string[] {

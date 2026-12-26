@@ -1,6 +1,6 @@
 import { colordx } from "@colordx/core";
 import { describe, expect, it } from "vitest";
-import { generateHarmony, generatePalette, isHarmonyMode } from "./palette";
+import { generateHarmony, generateScale, isHarmonyMode } from "./generate";
 
 const toOklch = (hex: string) => colordx(hex).toOklch();
 
@@ -13,26 +13,26 @@ describe("isHarmonyMode", () => {
   });
 });
 
-describe("generatePalette", () => {
+describe("generateScale", () => {
   it("clamps the step count between two and twenty", () => {
-    expect(generatePalette({ l: 0.5, c: 0.1, h: 100 }, "l", 0)).toHaveLength(2);
-    expect(generatePalette({ l: 0.5, c: 0.1, h: 100 }, "l", 99)).toHaveLength(20);
+    expect(generateScale({ l: 0.5, c: 0.1, h: 100 }, "l", 0)).toHaveLength(2);
+    expect(generateScale({ l: 0.5, c: 0.1, h: 100 }, "l", 99)).toHaveLength(20);
   });
 
   it("keeps a visible chroma ramp for a near-grey base", () => {
-    const steps = generatePalette({ l: 0.5, c: 0.001, h: 100 }, "c", 20);
+    const steps = generateScale({ l: 0.5, c: 0.001, h: 100 }, "c", 20);
 
     expect(new Set(steps).size).toBeGreaterThan(10);
   });
 
   it("keeps a visible hue ramp for a neutral base", () => {
-    const steps = generatePalette({ l: 0.5, c: 0, h: 100 }, "h", 8);
+    const steps = generateScale({ l: 0.5, c: 0, h: 100 }, "h", 8);
 
     expect(new Set(steps).size).toBe(8);
   });
 
   it("keeps every lightness step distinct at high chroma", () => {
-    const steps = generatePalette({ l: 0.5, c: 0.37, h: 270 }, "l", 20);
+    const steps = generateScale({ l: 0.5, c: 0.37, h: 270 }, "l", 20);
     const parsed = steps.map(toOklch);
 
     expect(new Set(steps).size).toBe(20);
@@ -47,13 +47,13 @@ describe("generatePalette", () => {
   it("holds the untouched channels for the hue and alpha scales", () => {
     const base = { l: 0.5, c: 0.1, h: 100 };
 
-    for (const hex of generatePalette(base, "h", 6)) {
+    for (const hex of generateScale(base, "h", 6)) {
       const step = toOklch(hex);
       expect(step.l).toBeCloseTo(base.l, 2);
       expect(step.c).toBeCloseTo(base.c, 1);
     }
 
-    for (const hex of generatePalette(base, "a", 5)) {
+    for (const hex of generateScale(base, "a", 5)) {
       const step = toOklch(hex);
       expect(step.l).toBeCloseTo(base.l, 2);
       expect(step.c).toBeCloseTo(base.c, 2);
@@ -63,7 +63,7 @@ describe("generatePalette", () => {
 
   it("holds lightness and hue on the chroma scale", () => {
     const base = { l: 0.5, c: 0.05, h: 100 };
-    const parsed = generatePalette(base, "c", 5).map(toOklch);
+    const parsed = generateScale(base, "c", 5).map(toOklch);
 
     for (const step of parsed) {
       expect(step.l).toBeCloseTo(base.l, 2);
@@ -73,7 +73,7 @@ describe("generatePalette", () => {
   });
 
   it("spreads alpha across the eight digit hex range", () => {
-    const alpha = generatePalette({ l: 0.5, c: 0.1, h: 100 }, "a", 3);
+    const alpha = generateScale({ l: 0.5, c: 0.1, h: 100 }, "a", 3);
 
     expect(alpha[0]).toMatch(/^#[0-9a-f]{8}$/);
     expect(alpha[2]?.slice(7)).toBe("ff");

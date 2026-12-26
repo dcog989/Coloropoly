@@ -2,7 +2,7 @@ import { colordx } from "@colordx/core";
 import { getMaxSrgbChroma } from "./color-format";
 import "./color-plugins";
 
-export type PaletteAxis = "l" | "c" | "h" | "a";
+export type GenerationAxis = "l" | "c" | "h" | "a";
 
 export type HarmonyType =
   | "complementary"
@@ -13,9 +13,9 @@ export type HarmonyType =
   | "tetradic"
   | "rectangle";
 
-export type GenerationMode = HarmonyType | PaletteAxis;
+export type GenerationMode = HarmonyType | GenerationAxis;
 
-export interface PaletteColor {
+export interface GenerationColor {
   l: number;
   c: number;
   h: number;
@@ -46,7 +46,7 @@ export function isHarmonyMode(mode: GenerationMode): mode is HarmonyType {
   return mode in HARMONY_TYPES;
 }
 
-export function generateHarmony(baseColor: PaletteColor, type: HarmonyType): string[] {
+export function generateHarmony(baseColor: GenerationColor, type: HarmonyType): string[] {
   return colordx(baseColor)
     .harmonies(type, { space: "oklch" })
     .map((color) => {
@@ -57,7 +57,7 @@ export function generateHarmony(baseColor: PaletteColor, type: HarmonyType): str
     });
 }
 
-export function generatePalette(baseColor: PaletteColor, axis: PaletteAxis, steps: number): string[] {
+export function generateScale(baseColor: GenerationColor, axis: GenerationAxis, steps: number): string[] {
   if (steps < MIN_STEPS) steps = MIN_STEPS;
   if (steps > MAX_STEPS) steps = MAX_STEPS;
 
