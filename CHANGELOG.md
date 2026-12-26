@@ -3,6 +3,38 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v3.16.0 - 2026-12-26
+#### Features
+- (**contrast**) show pass and fail icons matching each threshold count - (3158391) - dcog989
+- (**contrast**) mark APCA and WCAG values that pass / fail for all - (787d8fe) - dcog989
+- (**export**) remove redundant plain text export strategy - (19b1af8) - dcog989
+- (**export**) honour picker precision in exported color values - (ba908eb) - dcog989
+- (**import**) add smart Adobe ASE, CSS custom property, and hex list palette import - (b1b2fe7) - dcog989
+#### Bug Fixes
+- (**contrast**) simplify APCA wording - (9c7f96b) - dcog989
+- (**contrast**) use plain-language WCAG ratings - (446450c) - dcog989
+- (**contrast**) place invalid format warning inside custom color input - (e3b27a8) - dcog989
+- (**export**) sync precision toggle with color picker setting - (117ab7b) - dcog989
+- (**export**) name paintbox downloads with a timestamp - (31c8ce6) - dcog989
+- (**ui**) remove uppercase from footer - (2aa6122) - dcog989
+- (**url**) randomise color on page reload instead of restoring hash - (99936fd) - dcog989
+#### Documentation
+- update readme, screenshot - (fab2477) - dcog989
+- clarify WCAG and APCA in contrast help - (e2e1702) - dcog989
+#### Refactoring
+- rename generate panel and logic to mixer - (665bb8e) - dcog989
+- rename paintbox to palette - (6f93105) - dcog989
+- rename palette panel and generation code to generate - (04f69b2) - dcog989
+- migrate deprecated Svelte directives to attachments and class bindings - (22eca4f) - dcog989
+#### Miscellaneous Chores
+- (**deps**) bump taiki-e/install-action from 2.91.2 to 2.91.7 - (bdc540b) - dependabot[bot]
+- rebuild - (b385c8d) - dcog989
+- updates - (5eee7e3) - dcog989
+#### Style
+- (**contrast**) make WCAG and APCA rating wording consistent - (c188b1e) - dcog989
+
+- - -
+
 ## v3.15.1 - 2026-12-19
 #### Bug Fixes
 - (**ui**) keep palette header on one row - (f297dfc) - dcog989
