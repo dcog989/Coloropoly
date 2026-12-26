@@ -168,7 +168,7 @@ const getApcaRating = (score: number) => {
         aria-label="Custom contrast color"
         aria-invalid={customColorError}
         aria-describedby={customColorError ? "contrastColorError" : undefined}
-        class="text-input py-2 pr-4 pl-10 text-sm uppercase {customColorError ? "border-red-500" : ""}"
+        class="text-input py-2 pl-10 text-sm uppercase {customColorError ? "border-red-500 pr-36" : "pr-4"}"
       >
       <div
         class="absolute top-1/2 left-3 size-5 -translate-y-1/2 rounded-full border border-(--ui-border)"
@@ -182,7 +182,7 @@ const getApcaRating = (score: number) => {
         <div
           id="contrastColorError"
           role="alert"
-          class="absolute top-full left-0 mt-1 text-xs font-medium text-red-500"
+          class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-medium text-red-500"
         >
           Invalid color format
         </div>
