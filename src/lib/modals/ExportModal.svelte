@@ -19,7 +19,7 @@ let { onClose }: Props = $props();
 const app = getApp();
 
 let exportFormat = $state<ExportFormat>("oklch");
-let precise = $state(app.precision === "precise");
+const precise = $derived(app.precision === "precise");
 
 const exports = $derived.by(() =>
   Object.entries(strategies).map(([key, strategy]) => ({
@@ -54,9 +54,9 @@ const exports = $derived.by(() =>
         </select>
         <button
           type="button"
-          onclick={() => (precise = !precise)}
+          onclick={() => (app.precision = precise ? "practical" : "precise")}
           class="icon-button p-1.5"
-          aria-label="Toggle export number precision"
+          aria-label="Toggle number precision"
           aria-pressed={precise}
           {@attach tooltip(precise ? "Precise → Practical" : "Practical → Precise")}
         >
