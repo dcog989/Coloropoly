@@ -93,6 +93,14 @@ const wcagScore = $derived.by((): "AAA" | "AA" | "AA large" | "fail" => {
   }
 });
 
+const wcagPass = $derived({
+  large: wcagScore !== "fail",
+  aa: wcagScore === "AA" || wcagScore === "AAA",
+  aaa: wcagScore === "AAA",
+});
+const wcagIcons = $derived([wcagPass.large, wcagPass.aa, wcagPass.aaa]);
+const apcaIcons = $derived([currentApca >= 30, currentApca >= 45, currentApca >= 60, currentApca >= 75]);
+
 // Round down so a 4.48:1 pair never reads as a passing 4.5:1.
 let displayRatio = $derived(Math.floor(currentWcag * 10) / 10);
 
@@ -213,10 +221,14 @@ const getApcaRating = (score: number) => {
       <div class="flex items-center justify-between">
         <span class="section-heading">APCA</span>
         <span class="flex items-center gap-1 text-xl font-black">
-          {#if !customColorError && currentApca < 30}
-            <X class="size-5 text-red-500" />
-          {:else if !customColorError && currentApca >= 75}
-            <Check class="size-5 text-green-500" />
+          {#if !customColorError}
+            {#each apcaIcons as passed}
+              {#if passed}
+                <Check class="size-4 text-green-500" />
+              {:else}
+                <X class="size-4 text-red-500" />
+              {/if}
+            {/each}
           {/if}
           {customColorError ? "--" : currentApca}
         </span>
@@ -231,10 +243,14 @@ const getApcaRating = (score: number) => {
       <div class="flex items-center justify-between">
         <span class="section-heading">WCAG</span>
         <span class="flex items-center gap-1 text-xl font-black">
-          {#if !customColorError && wcagScore === "fail"}
-            <X class="size-5 text-red-500" />
-          {:else if !customColorError && wcagScore === "AAA"}
-            <Check class="size-5 text-green-500" />
+          {#if !customColorError}
+            {#each wcagIcons as passed}
+              {#if passed}
+                <Check class="size-4 text-green-500" />
+              {:else}
+                <X class="size-4 text-red-500" />
+              {/if}
+            {/each}
           {/if}
           {customColorError ? "--" : displayRatio}:1
         </span>
@@ -243,7 +259,7 @@ const getApcaRating = (score: number) => {
       <div class="mt-1 flex justify-between border-t border-(--ui-border) pt-2">
         <div class="flex flex-col items-center gap-1">
           <span class="sub-label">AA Lg</span>
-          {#if wcagScore !== "fail"}
+          {#if wcagPass.large}
             <Check class="size-4 text-green-500" />
           {:else}
             <X class="size-4 text-red-500 opacity-70" />
@@ -251,7 +267,7 @@ const getApcaRating = (score: number) => {
         </div>
         <div class="flex flex-col items-center gap-1">
           <span class="sub-label">AA</span>
-          {#if wcagScore === "AA" || wcagScore === "AAA"}
+          {#if wcagPass.aa}
             <Check class="size-4 text-green-500" />
           {:else}
             <X class="size-4 text-red-500 opacity-70" />
@@ -259,7 +275,7 @@ const getApcaRating = (score: number) => {
         </div>
         <div class="flex flex-col items-center gap-1">
           <span class="sub-label">AAA</span>
-          {#if wcagScore === "AAA"}
+          {#if wcagPass.aaa}
             <Check class="size-4 text-green-500" />
           {:else}
             <X class="size-4 text-red-500 opacity-70" />

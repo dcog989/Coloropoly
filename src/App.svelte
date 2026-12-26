@@ -190,7 +190,7 @@ const infoContent = {
   contrast: {
     title: "Checking Readability",
     content: `<div class="space-y-4"><p>To ensure content is legible against its background, there are two metrics: WCAG and APCA. TL;DR - use APCA.</p>
-    <ul class="list-disc pl-5 space-y-2"><li><strong>WCAG (Web Content Accessibility Guidelines):</strong> the current W3C accessibility standard, it doesn't always match what people can see. It gives a simple ratio: Pass = AA 4.5:1 for normal text or 3:1 for large text; AAA = 7:1 for normal text or 4.5:1 for large text.</li><li><strong>APCA (Accessible Perceptual Contrast Algorithm):</strong> a candidate for the next W3C standard, it more accurately reflects what people can see. Pass = Lc 75+ is good for all text, Lc 60+ for large text and headlines, Lc 45+ for large headlines only; below Lc 30 fails for all.</li></ul></div>`,
+    <ul class="list-disc pl-5 space-y-2"><li><strong>WCAG (Web Content Accessibility Guidelines):</strong> the current W3C accessibility standard, it doesn't always match what people can see. It gives a simple ratio: Pass = AA 4.5:1 for normal text or 3:1 for large text; AAA = 7:1 for normal text or 4.5:1 for large text.</li><li><strong>APCA (Accessible Perceptual Contrast Algorithm):</strong> a candidate for the next W3C standard, it more accurately reflects what people can see. Pass = Lc 75+ is good for all text, Lc 60+ for large text and headlines, Lc 45+ for large headlines only, Lc 30+ for spot or disabled text only; below Lc 30 fails for all.</li></ul></div>`,
   },
   shortcuts: {
     title: "Keyboard Shortcuts",
