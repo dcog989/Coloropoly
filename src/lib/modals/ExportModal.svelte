@@ -39,7 +39,7 @@ const exports = $derived.by(() =>
     {@attach trapFocus}
     transition:scale={{ duration: 300, easing: quadOut, start: 0.95 }}
   >
-    <header class="sticky top-0 z-10 flex items-center justify-between bg-(--ui-card) pb-4">
+    <header class="flex items-center justify-between pb-4">
       <h2 class="modal-title" id="export-modal-title">Export Code</h2>
       <div class="flex items-center gap-2 md:gap-4">
         <select bind:value={exportFormat} aria-label="Export color format" class="select-control">

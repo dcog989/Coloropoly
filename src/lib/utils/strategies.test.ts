@@ -214,6 +214,14 @@ describe("exportCode", () => {
     expect(exportCode(root, "css", "hex")).toContain("--color-1: #ff0000;");
   });
 
+  it("respects the root precision switch", () => {
+    const orange = rootWith([{ css: "#ff8040" }]);
+    expect(exportCode(orange, "css", "oklch")).toContain("--color-1: oklch(0.73 0.17 45);");
+
+    orange.precision = "precise";
+    expect(exportCode(orange, "css", "oklch")).toContain("--color-1: oklch(0.7349 0.1726 45.1);");
+  });
+
   it("throws for an unknown strategy", () => {
     expect(() => exportCode(root, "nope")).toThrow(/Unknown export strategy/);
   });

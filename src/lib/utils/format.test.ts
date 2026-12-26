@@ -84,8 +84,13 @@ describe("formatColor", () => {
   it("formats a color into each export format", () => {
     expect(formatColor("#ff8040", "hex")).toBe("#ff8040");
     expect(formatColor("#ff8040", "rgb")).toBe("rgb(255 128 64)");
-    expect(formatColor("#ff8040", "hsl")).toMatch(/^hsl\(/);
-    expect(formatColor("#ff8040", "oklch")).toMatch(/^oklch\(/);
+    expect(formatColor("#ff8040", "hsl")).toBe("hsl(20 100% 63%)");
+    expect(formatColor("#ff8040", "oklch")).toBe("oklch(0.73 0.17 45)");
+  });
+
+  it("keeps extra precision when requested", () => {
+    expect(formatColor("#ff8040", "hsl", true)).toBe("hsl(20.1 100% 62.55%)");
+    expect(formatColor("#ff8040", "oklch", true)).toBe("oklch(0.7349 0.1726 45.1)");
   });
 
   it("returns the original string when it cannot be parsed", () => {

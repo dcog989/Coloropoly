@@ -1,4 +1,5 @@
 import { colordx, getFormat } from "@colordx/core";
+import { formatHsl, formatOklch, formatRgb } from "./color-format";
 import "./color-plugins";
 
 export type ExportFormat = "hex" | "rgb" | "hsl" | "oklch";
@@ -40,7 +41,7 @@ export function safeColor(str: string) {
   return null;
 }
 
-export function formatColor(color: string, format: ExportFormat): string {
+export function formatColor(color: string, format: ExportFormat, precise = false): string {
   const parsed = safeColor(color);
   if (!parsed) return color;
 
@@ -48,11 +49,11 @@ export function formatColor(color: string, format: ExportFormat): string {
     case "hex":
       return parsed.toHex();
     case "rgb":
-      return parsed.toRgbString();
+      return formatRgb(parsed, precise);
     case "hsl":
-      return parsed.toHslString();
+      return formatHsl(parsed, precise);
     case "oklch":
-      return parsed.toOklchString();
+      return formatOklch(parsed, precise);
     default:
       return color;
   }

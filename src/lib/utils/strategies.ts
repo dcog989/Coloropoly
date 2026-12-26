@@ -1,5 +1,5 @@
 import type { RootStore } from "../stores/root.svelte";
-import { round } from "./color-format";
+import { decimalsFor, round } from "./color-format";
 import { type ExportFormat, formatColor, safeColor } from "./formatters";
 
 export interface ColorSource {
@@ -75,8 +75,10 @@ interface ExportStrategy {
   name: string;
   extension?: string;
   mimeType?: string;
-  format(source: ColorSource, exportFormat: ExportFormat): string;
+  format(source: ColorSource, exportFormat: ExportFormat, precise?: boolean): string;
 }
+
+const isPrecise = (root: RootStore): boolean => root.precision === "precise";
 
 export interface VisualExportStrategy {
   extension: string;
@@ -95,10 +97,10 @@ const variablesStrategy = (
   { header, wrapper }: VariablesOptions = {},
 ): ExportStrategy => ({
   name,
-  format(source, exportFormat) {
+  format(source, exportFormat, precise = false) {
     const lines = header ? [header] : [];
     const body = source.colors.map(
-      (item, i) => `${prefix}${generateColorName(i, source)}: ${formatColor(item.css, exportFormat)};`,
+      (item, i) => `${prefix}${generateColorName(i, source)}: ${formatColor(item.css, exportFormat, precise)};`,
     );
     lines.push(...(wrapper ? [wrapper[0], ...body.map((line) => `  ${line}`), wrapper[1]] : body));
     return lines.join("\n");
@@ -107,11 +109,11 @@ const variablesStrategy = (
 
 class TailwindExportStrategy implements ExportStrategy {
   name = "Tailwind Config";
-  format(source: ColorSource, exportFormat: ExportFormat): string {
+  format(source: ColorSource, exportFormat: ExportFormat, precise = false): string {
     const lines = ["export default {", "  theme: {", "    extend: {", "      colors: {"];
     source.colors.forEach((item, i) => {
       const name = generateColorName(i, source);
-      lines.push(`        '${name}': '${formatColor(item.css, exportFormat)}',`);
+      lines.push(`        '${name}': '${formatColor(item.css, exportFormat, precise)}',`);
     });
     lines.push("      }", "    }", "  }", "};");
     return lines.join("\n");
@@ -140,10 +142,10 @@ class JsonExportStrategy implements ExportStrategy {
   name = "JSON";
   extension = "json";
   mimeType = "application/json";
-  format(source: ColorSource, exportFormat: ExportFormat): string {
+  format(source: ColorSource, exportFormat: ExportFormat, precise = false): string {
     const obj: Record<string, string> = {};
     source.colors.forEach((item, i) => {
-      obj[generateColorLabel(i, source)] = formatColor(item.css, exportFormat);
+      obj[generateColorLabel(i, source)] = formatColor(item.css, exportFormat, precise);
     });
     return JSON.stringify(obj, null, 2);
   }
@@ -153,10 +155,10 @@ class CsvExportStrategy implements ExportStrategy {
   name = "CSV";
   extension = "csv";
   mimeType = "text/csv";
-  format(source: ColorSource, exportFormat: ExportFormat): string {
+  format(source: ColorSource, exportFormat: ExportFormat, precise = false): string {
     const rows = source.colors.map((item, i) => {
       const name = generateColorLabel(i, source).replace(/"/g, '""');
-      const value = formatColor(item.css, exportFormat).replace(/"/g, '""');
+      const value = formatColor(item.css, exportFormat, precise).replace(/"/g, '""');
       return `"${name}","${value}"`;
     });
     return ["name,value", ...rows].join("\n");
@@ -167,9 +169,9 @@ class TextExportStrategy implements ExportStrategy {
   name = "Plain Text";
   extension = "txt";
   mimeType = "text/plain";
-  format(source: ColorSource, exportFormat: ExportFormat): string {
+  format(source: ColorSource, exportFormat: ExportFormat, precise = false): string {
     return source.colors
-      .map((item, i) => `${generateColorLabel(i, source)}  ${formatColor(item.css, exportFormat)}`)
+      .map((item, i) => `${generateColorLabel(i, source)}  ${formatColor(item.css, exportFormat, precise)}`)
       .join("\n");
   }
 }
@@ -181,25 +183,31 @@ interface DtcgColorValue {
   alpha?: number;
 }
 
-const toDtcgValue = (css: string, exportFormat: ExportFormat): DtcgColorValue => {
+const toDtcgValue = (css: string, exportFormat: ExportFormat, precise: boolean): DtcgColorValue => {
   const parsed = safeColor(css);
   if (!parsed) return { colorSpace: "srgb", components: [0, 0, 0], hex: "#000000" };
 
-  const alpha = round(parsed.alpha(), 3);
+  const d = decimalsFor(precise);
+  const alpha = round(parsed.alpha(), d.channel);
   const hex = parsed.toHex().slice(0, 7);
 
   if (exportFormat === "hsl") {
     const { h, s, l } = parsed.toHsl();
-    return { colorSpace: "hsl", components: [round(h, 2), round(s, 2), round(l, 2)], hex, alpha };
+    return { colorSpace: "hsl", components: [round(h, d.hue), round(s, d.percent), round(l, d.percent)], hex, alpha };
   }
   if (exportFormat === "oklch") {
     const { l, c, h } = parsed.toOklch();
-    return { colorSpace: "oklch", components: [round(l, 4), round(c, 4), round(h, 2)], hex, alpha };
+    return {
+      colorSpace: "oklch",
+      components: [round(l, d.channel), round(c, d.channel), round(h, d.hue)],
+      hex,
+      alpha,
+    };
   }
   const { r, g, b } = parsed.toRgb();
   return {
     colorSpace: "srgb",
-    components: [round(r / 255, 4), round(g / 255, 4), round(b / 255, 4)],
+    components: [round(r / 255, d.channel), round(g / 255, d.channel), round(b / 255, d.channel)],
     hex,
     alpha,
   };
@@ -210,10 +218,13 @@ class DtcgExportStrategy implements ExportStrategy {
   // Own suffix, else it shares a download filename with the plain JSON export.
   extension = "tokens.json";
   mimeType = "application/json";
-  format(source: ColorSource, exportFormat: ExportFormat): string {
+  format(source: ColorSource, exportFormat: ExportFormat, precise = false): string {
     const color: Record<string, { $type: "color"; $value: DtcgColorValue }> = {};
     source.colors.forEach((item, i) => {
-      color[generateColorName(i, source)] = { $type: "color", $value: toDtcgValue(item.css, exportFormat) };
+      color[generateColorName(i, source)] = {
+        $type: "color",
+        $value: toDtcgValue(item.css, exportFormat, precise),
+      };
     });
     return JSON.stringify({ color }, null, 2);
   }
@@ -257,19 +268,24 @@ function getStrategy(strategyName: string): ExportStrategy {
   return strategy;
 }
 
-export function exportSource(source: ColorSource, strategyName: string, format: ExportFormat = "oklch"): string {
-  return getStrategy(strategyName).format(source, format);
+export function exportSource(
+  source: ColorSource,
+  strategyName: string,
+  format: ExportFormat = "oklch",
+  precise = false,
+): string {
+  return getStrategy(strategyName).format(source, format, precise);
 }
 
 export function exportCode(root: RootStore, strategyName: string, format: ExportFormat = "oklch"): string {
-  return exportSource(getColorSource(root), strategyName, format);
+  return exportSource(getColorSource(root), strategyName, format, isPrecise(root));
 }
 
 export function exportCodeFile(root: RootStore, strategyName: string, format: ExportFormat = "oklch"): void {
   const strategy = getStrategy(strategyName);
   if (!strategy.extension) throw new Error(`Export strategy has no file format: ${strategyName}`);
   downloadFile(
-    strategy.format(getColorSource(root), format),
+    strategy.format(getColorSource(root), format, isPrecise(root)),
     generateFilename(root, strategy.extension),
     strategy.mimeType,
   );
