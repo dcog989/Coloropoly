@@ -23,7 +23,7 @@ const source = (colors: string[], name = "Test"): ColorSource => ({
 
 const rootWith = (items: Array<{ css: string }>, name = "Fuzzy Wuzzy"): RootStore =>
   ({
-    paintbox: { items },
+    palette: { items },
     color: { hex: "#abcdef", cssVar: "oklch(75% 0.1 250 / 0.5)" },
     engine: { closestName: name },
   }) as unknown as RootStore;
@@ -142,7 +142,7 @@ describe("code export strategies", () => {
 });
 
 describe("color source helpers", () => {
-  it("uses paintbox items when present", () => {
+  it("uses palette items when present", () => {
     const result = getColorSource(rootWith([{ css: "#111111" }, { css: "#222222" }]));
 
     expect(result.colors).toHaveLength(2);
@@ -166,11 +166,11 @@ describe("color source helpers", () => {
     expect(generateFilename(rootWith([], "Fuzzy Wuzzy!"), "css")).toBe("Coloropoly-Fuzzy-Wuzzy.css");
   });
 
-  it("names paintbox exports with a timestamp", () => {
+  it("names palette exports with a timestamp", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 11, 26, 9, 50, 42));
 
-    expect(generateFilename(rootWith([{ css: "#ff0000" }]), "css")).toBe("paintbox-20261226-095042.css");
+    expect(generateFilename(rootWith([{ css: "#ff0000" }]), "css")).toBe("palette-20261226-095042.css");
 
     vi.useRealTimers();
   });

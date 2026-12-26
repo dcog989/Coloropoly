@@ -30,9 +30,9 @@ let inputVal = $derived.by(() => {
   }
 });
 
-const addToPaintbox = (e?: MouseEvent) => {
+const addToPalette = (e?: MouseEvent) => {
   if (app.addColors([color.cssVar]) === null) return;
-  toast.showAt("Added to Paintbox", e);
+  toast.showAt("Added to Palette", e);
 };
 
 const copyLink = (e?: MouseEvent) => {
@@ -183,10 +183,10 @@ const handleInput = (e: Event) => {
           </button>
           <button
             type="button"
-            onclick={(e) => addToPaintbox(e)}
+            onclick={(e) => addToPalette(e)}
             class="overlay-button"
-            {@attach tooltip("Add to Paintbox")}
-            aria-label="Add to Paintbox"
+            {@attach tooltip("Add to Palette")}
+            aria-label="Add to Palette"
           >
             <Plus class="size-4" />
           </button>

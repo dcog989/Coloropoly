@@ -27,9 +27,9 @@ export const resolveClosestName = (closestName: string, hex: string): string => 
 };
 
 export function getColorSource(root: RootStore): ColorSource {
-  const hasColors = root.paintbox.items.length > 0;
+  const hasColors = root.palette.items.length > 0;
   return {
-    colors: hasColors ? root.paintbox.items : [{ css: root.color.cssVar }],
+    colors: hasColors ? root.palette.items : [{ css: root.color.cssVar }],
     isSingle: !hasColors,
     name: resolveClosestName(root.engine.closestName, root.color.hex),
   };
@@ -65,8 +65,8 @@ const formatTimestamp = (date: Date): string => {
 };
 
 export function generateFilename(root: RootStore, extension: string): string {
-  if (root.paintbox.items.length > 0) {
-    return `paintbox-${formatTimestamp(new Date())}.${extension}`;
+  if (root.palette.items.length > 0) {
+    return `palette-${formatTimestamp(new Date())}.${extension}`;
   }
   const name = resolveClosestName(root.engine.closestName, root.color.hex);
   const safeName = name.replace(/\s+/g, "-").replace(/[^a-zA-Z0-9-]/g, "");

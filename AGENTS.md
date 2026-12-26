@@ -18,8 +18,8 @@
 - `src/main.ts` — entry point, mounts `App.svelte`
 - `src/App.svelte` — shell, theme bootstrap, URL hash color sync, Color Sets section mount
 - `src/lib/context.ts` — `getApp()` accessor for the root store
-- `src/lib/stores/*.svelte.ts` — runes state: `root` (app facade), `color`, `engine`, `image`, `paintbox` (localStorage), `theme` (localStorage), `toast`
-- `src/lib/panels/*.svelte` — picker, generate, image, contrast, paintbox panels
+- `src/lib/stores/*.svelte.ts` — runes state: `root` (app facade), `color`, `engine`, `image`, `palette` (localStorage), `theme` (localStorage), `toast`
+- `src/lib/panels/*.svelte` — picker, generate, image, contrast, palette panels
 - `src/lib/modals/*.svelte` — export, search, info dialogs
 - `src/lib/components/*.svelte` — sliders, swatches, grid, title, toast
 - `src/lib/utils/strategies.ts` — export strategies (code + visual) with named palette support

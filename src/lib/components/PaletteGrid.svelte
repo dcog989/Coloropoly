@@ -2,13 +2,13 @@
 import { getApp } from "../context";
 import { tooltip } from "../utils/tooltip";
 
-const { color, paintbox } = getApp();
+const { color, palette } = getApp();
 
 const desktopCols = 5;
 const mobileCols = 4;
 const minRows = 1;
 
-const items = $derived(paintbox.items);
+const items = $derived(palette.items);
 const itemCount = $derived(items.length);
 
 // Calculate total slots needed to fill the desktop grid (min 1 row)
@@ -24,8 +24,8 @@ const mobileEmptyLimit = $derived(Math.max(mobileCols * minRows, itemCount) - it
     <div class="group relative aspect-square">
       <button
         type="button"
-        class="block size-full cursor-pointer rounded-full border border-white/10 p-0 shadow-lg transition-transform [background:var(--paintbox-item)] hover:scale-105"
-        style:--paintbox-item={item.css}
+        class="block size-full cursor-pointer rounded-full border border-white/10 p-0 shadow-lg transition-transform [background:var(--palette-item)] hover:scale-105"
+        style:--palette-item={item.css}
         onclick={() => color.set(item.css)}
         {@attach tooltip(color.formatColor(item.css))}
         aria-label="Select saved color"
@@ -34,7 +34,7 @@ const mobileEmptyLimit = $derived(Math.max(mobileCols * minRows, itemCount) - it
         type="button"
         onclick={(e) => {
           e.stopPropagation();
-          paintbox.remove(item.id);
+          palette.remove(item.id);
         }}
         class="pointer-events-none absolute -top-2 -right-2 z-10 flex size-6 items-center justify-center rounded-full bg-black/50 text-sm font-bold text-white opacity-0 shadow-lg transition-all group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 hover:bg-red-500 max-md:pointer-events-auto max-md:opacity-100"
         aria-label="Remove color"

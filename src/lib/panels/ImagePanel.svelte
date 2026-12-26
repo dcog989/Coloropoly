@@ -64,7 +64,7 @@ const onDrop = (e: DragEvent) => {
 
 const addAll = (e?: MouseEvent) => {
   if (app.addColors(imageAnalyzer.extractedPalette) === null) return;
-  toast.showAt("Added All to Paintbox", e);
+  toast.showAt("Added All to Palette", e);
 };
 
 const sortOptions: { label: string; value: SortMode }[] = [
@@ -168,8 +168,8 @@ const sortOptions: { label: string; value: SortMode }[] = [
               type="button"
               onclick={(e) => addAll(e)}
               class="icon-button"
-              {@attach tooltip("Add all to paintbox")}
-              aria-label="Add all to paintbox"
+              {@attach tooltip("Add all to palette")}
+              aria-label="Add all to palette"
             >
               <LayersPlus class="size-4" />
             </button>

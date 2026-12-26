@@ -12,7 +12,7 @@ Visit [Coloropoly](https://dcog989.github.io/Coloropoly/).
 - **Palette Engine:** Seven harmonies (complementary, split-complementary, double-split-complementary, analogous, triadic, tetradic, rectangle) and variable scales on lightness, chroma, hue, or alpha.
 - **Image Analysis:** Extract dominant and vibrant palettes locally with histogram clustering; sort by dominant, vibrant, bright, or dark.
 - **Accessibility:** Real-time APCA (Lc) and WCAG 2.1 contrast checking.
-- **Smart Paintbox:** Persistent palette, import from DTCG JSON or GIMP `.gpl`, export to CSS, Tailwind, SCSS, Less, JSON, CSV, DTCG, Android XML, GPL, or text in Oklch/HEX/HSL/RGB, plus PNG and SVG images.
+- **Smart Palette:** Persistent palette, import from DTCG JSON or GIMP `.gpl`, export to CSS, Tailwind, SCSS, Less, JSON, CSV, DTCG, Android XML, GPL, or text in Oklch/HEX/HSL/RGB, plus PNG and SVG images.
 - **Library:** Search 30,000+ named colors.
 - **Color Sets:** Browse 24 curated palettes (Tailwind, Material, Pantone, Catppuccin, Nord, and more), filter and sort them, copy any swatch or the whole set in any export format, and simulate color-vision deficiencies.
 - **Shareable:** The current color mirrors to the URL hash, so any color is linkable.

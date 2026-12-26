@@ -14,7 +14,7 @@ import ColorPickerPanel from "./lib/panels/ColorPickerPanel.svelte";
 import ContrastPanel from "./lib/panels/ContrastPanel.svelte";
 import GeneratePanel from "./lib/panels/GeneratePanel.svelte";
 import ImagePanel from "./lib/panels/ImagePanel.svelte";
-import PaintboxPanel from "./lib/panels/PaintboxPanel.svelte";
+import PalettePanel from "./lib/panels/PalettePanel.svelte";
 import { RootStore } from "./lib/stores/root.svelte";
 import { usesDarkText } from "./lib/utils/text-contrast";
 import { fromColorHash, toColorHash } from "./lib/utils/url-color";
@@ -162,7 +162,7 @@ const handleKeyboard = (e: KeyboardEvent) => {
   }
   if ((e.metaKey || e.ctrlKey) && e.key === "s") {
     e.preventDefault();
-    if (app.addColors([color.cssVar]) !== null) toast.show("Added to Paintbox");
+    if (app.addColors([color.cssVar]) !== null) toast.show("Added to Palette");
   }
   if (e.key === "Escape") {
     if (showFullscreen) closeFullscreen();
@@ -222,7 +222,7 @@ const showInfo = (key: keyof typeof infoContent) => {
       </div>
 
       <div class="min-h-0 min-w-0 w-full max-w-[500px] max-h-[48rem]">
-        <PaintboxPanel onExport={openExport} />
+        <PalettePanel onExport={openExport} />
       </div>
     </div>
 

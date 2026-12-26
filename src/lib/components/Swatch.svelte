@@ -48,8 +48,8 @@ const getActionClass = () => {
           toast.showAt("Added", e);
         }}
         class="overlay-button {getActionClass()}"
-        {@attach tooltip("Add to paintbox")}
-        aria-label="Add to paintbox"
+        {@attach tooltip("Add to palette")}
+        aria-label="Add to palette"
         type="button"
       >
         <Plus class="pointer-events-none size-4" />

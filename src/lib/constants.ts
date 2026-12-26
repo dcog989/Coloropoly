@@ -8,10 +8,10 @@ export const IMAGE_ANALYSIS = {
   ALLOWED_TYPES: ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "image/bmp", "image/svg+xml"],
 } as const;
 
-// Paintbox Constants
-export const PAINTBOX = {
+// Palette Constants
+export const PALETTE = {
   MAX_COLORS: 24,
-  STORAGE_KEY: "paintbox",
+  STORAGE_KEY: "palette",
 } as const;
 
 // Collapsible panel ids and their localStorage key prefix
@@ -20,7 +20,7 @@ export const PANEL_IDS = {
   CONTRAST: "contrast",
   COLOR_SETS: "color-sets",
   GENERATE: "generate",
-  PAINTBOX: "paintbox",
+  PALETTE: "palette",
 } as const;
 
 export const PANEL_STORAGE_PREFIX = "collapsed-panel:";

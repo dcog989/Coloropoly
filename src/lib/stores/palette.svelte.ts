@@ -1,15 +1,16 @@
-﻿import { PAINTBOX } from "../constants";
-import { mergePaintbox, oklchOf, type PaintboxColor, parsePaintbox } from "../utils/paintbox";
+﻿import { PALETTE } from "../constants";
+import { mergePalette, oklchOf, type PaletteColor, parsePalette } from "../utils/palette";
 
-export type PaintboxSortMode = "newest" | "oldest" | "hue" | "lightness" | "chroma";
+export type PaletteSortMode = "newest" | "oldest" | "hue" | "lightness" | "chroma";
 
 // A corrupt value must survive the failed load so the palette can be recovered by hand.
-const CORRUPT_KEY = `${PAINTBOX.STORAGE_KEY}.corrupt`;
+const CORRUPT_KEY = `${PALETTE.STORAGE_KEY}.corrupt`;
+const LEGACY_STORAGE_KEY = "paintbox";
 
-export class PaintboxStore {
-  #colors = $state<PaintboxColor[]>([]);
+export class PaletteStore {
+  #colors = $state<PaletteColor[]>([]);
   #initialized = false;
-  sortMode = $state<PaintboxSortMode>("newest");
+  sortMode = $state<PaletteSortMode>("newest");
   saveError = $state<string | null>(null);
 
   init() {
@@ -20,7 +21,7 @@ export class PaintboxStore {
   }
 
   #onStorage = (event: StorageEvent) => {
-    if (event.key === PAINTBOX.STORAGE_KEY || event.key === null) {
+    if (event.key === PALETTE.STORAGE_KEY || event.key === null) {
       this.#colors = this.#readStored();
     }
   };
@@ -29,12 +30,12 @@ export class PaintboxStore {
     window.removeEventListener("storage", this.#onStorage);
   }
 
-  #readStored(): PaintboxColor[] {
+  #readStored(): PaletteColor[] {
     const raw = this.#readRaw();
     try {
-      return parsePaintbox(raw, PAINTBOX.MAX_COLORS);
+      return parsePalette(raw, PALETTE.MAX_COLORS);
     } catch (e) {
-      console.error("Failed to load paintbox data:", e);
+      console.error("Failed to load palette data:", e);
       try {
         if (raw) localStorage.setItem(CORRUPT_KEY, raw);
       } catch {
@@ -46,7 +47,14 @@ export class PaintboxStore {
 
   #readRaw(): string | null {
     try {
-      return localStorage.getItem(PAINTBOX.STORAGE_KEY);
+      const current = localStorage.getItem(PALETTE.STORAGE_KEY);
+      if (current !== null) return current;
+      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacy !== null) {
+        localStorage.setItem(PALETTE.STORAGE_KEY, legacy);
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+      }
+      return legacy;
     } catch {
       return null;
     }
@@ -54,15 +62,15 @@ export class PaintboxStore {
 
   #saveToStorage() {
     try {
-      localStorage.setItem(PAINTBOX.STORAGE_KEY, JSON.stringify(this.#colors));
+      localStorage.setItem(PALETTE.STORAGE_KEY, JSON.stringify(this.#colors));
       this.saveError = null;
     } catch (e) {
-      console.error("Failed to save paintbox data:", e);
-      this.saveError = "Could not save the paintbox; storage may be full.";
+      console.error("Failed to save palette data:", e);
+      this.saveError = "Could not save the palette; storage may be full.";
     }
   }
 
-  #items = $derived.by((): PaintboxColor[] => {
+  #items = $derived.by((): PaletteColor[] => {
     const list = [...this.#colors];
 
     switch (this.sortMode) {
@@ -79,12 +87,12 @@ export class PaintboxStore {
     }
   });
 
-  get items(): PaintboxColor[] {
+  get items(): PaletteColor[] {
     return this.#items;
   }
 
   add(css: string) {
-    const item: PaintboxColor = {
+    const item: PaletteColor = {
       id: crypto.randomUUID(),
       css,
       timestamp: Date.now(),
@@ -94,7 +102,7 @@ export class PaintboxStore {
     // Merge with storage so a color added by another tab in the same moment is not overwritten.
     // shortcut: two tabs adding in the same instant can still write the same stale list and lose one color.
     // Upgrade to one storage key per color if multi-tab editing ever matters.
-    this.#colors = mergePaintbox([...this.#colors, item], this.#readStored(), PAINTBOX.MAX_COLORS);
+    this.#colors = mergePalette([...this.#colors, item], this.#readStored(), PALETTE.MAX_COLORS);
     this.#saveToStorage();
   }
 

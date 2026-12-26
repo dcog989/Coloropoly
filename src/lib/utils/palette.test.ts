@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   ensureOklch,
   evictedCount,
-  mergePaintbox,
+  mergePalette,
   oklchOf,
-  type PaintboxColor,
-  parsePaintbox,
+  type PaletteColor,
+  parsePalette,
   toColorKey,
-} from "./paintbox";
+} from "./palette";
 
-const swatch = (css: string, timestamp: number): PaintboxColor => ({
+const swatch = (css: string, timestamp: number): PaletteColor => ({
   id: css,
   css,
   timestamp,
@@ -28,9 +28,9 @@ describe("toColorKey", () => {
   });
 });
 
-describe("mergePaintbox", () => {
+describe("mergePalette", () => {
   it("keeps one copy of a color, preferring the newer timestamp", () => {
-    const merged = mergePaintbox([swatch("#ff0000", 1)], [swatch("#f00", 2)], 24);
+    const merged = mergePalette([swatch("#ff0000", 1)], [swatch("#f00", 2)], 24);
 
     expect(merged).toHaveLength(1);
     expect(merged[0]?.css).toBe("#f00");
@@ -38,7 +38,7 @@ describe("mergePaintbox", () => {
   });
 
   it("keeps a color that another tab added", () => {
-    const merged = mergePaintbox([swatch("#ff0000", 1)], [swatch("#00ff00", 2)], 24);
+    const merged = mergePalette([swatch("#ff0000", 1)], [swatch("#00ff00", 2)], 24);
 
     expect(merged.map((item) => item.css)).toEqual(["#ff0000", "#00ff00"]);
   });
@@ -46,11 +46,11 @@ describe("mergePaintbox", () => {
   it("drops the oldest colors over the cap", () => {
     const colors = Array.from({ length: 5 }, (_, i) => swatch(`#00000${i}`, i));
 
-    expect(mergePaintbox([], colors, 3).map((item) => item.css)).toEqual(["#000002", "#000003", "#000004"]);
+    expect(mergePalette([], colors, 3).map((item) => item.css)).toEqual(["#000002", "#000003", "#000004"]);
   });
 
   it("returns nothing when the cap is zero", () => {
-    expect(mergePaintbox([swatch("#ff0000", 1)], [], 0)).toEqual([]);
+    expect(mergePalette([swatch("#ff0000", 1)], [], 0)).toEqual([]);
   });
 });
 
@@ -70,23 +70,23 @@ describe("ensureOklch", () => {
   });
 });
 
-describe("parsePaintbox", () => {
+describe("parsePalette", () => {
   it("drops invalid entries and keeps the newest items", () => {
     const raw = JSON.stringify([{ id: "a", css: "#ff0000", timestamp: 1 }, "junk", swatch("#00ff00", 3)]);
 
-    const parsed = parsePaintbox(raw, 1);
+    const parsed = parsePalette(raw, 1);
 
     expect(parsed.map((item) => item.css)).toEqual(["#00ff00"]);
   });
 
   it("returns an empty list for empty, non-array and over-cap input", () => {
-    expect(parsePaintbox(null, 24)).toEqual([]);
-    expect(parsePaintbox("{}", 24)).toEqual([]);
-    expect(parsePaintbox("[]", 0)).toEqual([]);
+    expect(parsePalette(null, 24)).toEqual([]);
+    expect(parsePalette("{}", 24)).toEqual([]);
+    expect(parsePalette("[]", 0)).toEqual([]);
   });
 
   it("throws when the stored JSON is unreadable so the caller can keep it", () => {
-    expect(() => parsePaintbox("{oops", 24)).toThrow();
+    expect(() => parsePalette("{oops", 24)).toThrow();
   });
 });
 

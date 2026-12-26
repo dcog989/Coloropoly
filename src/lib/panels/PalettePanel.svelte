@@ -1,10 +1,10 @@
 <script lang="ts">
 import CircleX from "@lucide/svelte/icons/circle-x";
 import CollapseToggle from "../components/CollapseToggle.svelte";
-import PaintboxGrid from "../components/PaintboxGrid.svelte";
-import { PAINTBOX, PALETTE_FILE, PANEL_IDS } from "../constants";
+import PaletteGrid from "../components/PaletteGrid.svelte";
+import { PALETTE, PALETTE_FILE, PANEL_IDS } from "../constants";
 import { getApp } from "../context";
-import type { PaintboxSortMode } from "../stores/paintbox.svelte";
+import type { PaletteSortMode } from "../stores/palette.svelte";
 import { parsePaletteFile } from "../utils/import-strategies";
 import { exportVisual } from "../utils/strategies";
 import { tooltip } from "../utils/tooltip";
@@ -16,15 +16,15 @@ interface Props {
 let { onExport }: Props = $props();
 
 const app = getApp();
-const { paintbox, toast } = app;
+const { palette, toast } = app;
 
 let fileInput = $state<HTMLInputElement | null>(null);
 let exporting = $state<"png" | "svg" | null>(null);
-let collapsed = $state(app.panels.isCollapsed(PANEL_IDS.PAINTBOX));
-$effect(() => app.panels.setCollapsed(PANEL_IDS.PAINTBOX, collapsed));
+let collapsed = $state(app.panels.isCollapsed(PANEL_IDS.PALETTE));
+$effect(() => app.panels.setCollapsed(PANEL_IDS.PALETTE, collapsed));
 
 $effect(() => {
-  if (paintbox.saveError) toast.show(paintbox.saveError);
+  if (palette.saveError) toast.show(palette.saveError);
 });
 
 const handleImport = async (e: Event) => {
@@ -40,7 +40,7 @@ const handleImport = async (e: Event) => {
 
   try {
     const colors = parsePaletteFile(file.name, new Uint8Array(await file.arrayBuffer()));
-    const toAdd = colors.slice(-PAINTBOX.MAX_COLORS);
+    const toAdd = colors.slice(-PALETTE.MAX_COLORS);
     const dropped = app.addColors(toAdd);
     if (dropped === null) return;
 
@@ -66,7 +66,7 @@ const runVisualExport = async (kind: "png" | "svg") => {
   }
 };
 
-const sortOptions: { label: string; value: PaintboxSortMode }[] = [
+const sortOptions: { label: string; value: PaletteSortMode }[] = [
   { label: "New First", value: "newest" },
   { label: "New Last", value: "oldest" },
   { label: "Hue", value: "hue" },
@@ -78,17 +78,17 @@ const sortOptions: { label: string; value: PaintboxSortMode }[] = [
 <section class={["panel flex flex-col", { "h-auto": collapsed }]}>
   <div class={["flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center", { "mb-6": !collapsed }]}>
     <div class="flex w-full items-center justify-between gap-4 sm:contents">
-      <h2 class="section-heading shrink-0">Paintbox</h2>
+      <h2 class="section-heading shrink-0">Palette</h2>
       <div class="sm:order-last">
-        <CollapseToggle bind:collapsed label="Paintbox" controls="paintbox-panel-body" />
+        <CollapseToggle bind:collapsed label="Palette" controls="palette-panel-body" />
       </div>
     </div>
 
     <div class="flex w-full flex-wrap items-center gap-2 sm:order-2 sm:ml-auto sm:w-auto">
       <select
-        id="paintboxSort"
-        bind:value={paintbox.sortMode}
-        aria-label="Sort paintbox by"
+        id="paletteSort"
+        bind:value={palette.sortMode}
+        aria-label="Sort palette by"
         class="select-control flex-1 sm:flex-none"
       >
         {#each sortOptions as option (option.value)}
@@ -99,20 +99,20 @@ const sortOptions: { label: string; value: PaintboxSortMode }[] = [
       <button
         type="button"
         onclick={() => {
-          if (confirm("Clear all saved colors?")) paintbox.clear();
+          if (confirm("Clear all saved colors?")) palette.clear();
         }}
-        disabled={paintbox.items.length === 0}
+        disabled={palette.items.length === 0}
         class="icon-button hover:bg-red-500 hover:text-white"
-        {@attach tooltip("Clear Paintbox")}
-        aria-label="Clear paintbox"
+        {@attach tooltip("Clear Palette")}
+        aria-label="Clear palette"
       >
         <CircleX class="size-4" />
       </button>
     </div>
   </div>
 
-  <div id="paintbox-panel-body" class={["space-y-6", { hidden: collapsed }]}>
-    <PaintboxGrid />
+  <div id="palette-panel-body" class={["space-y-6", { hidden: collapsed }]}>
+    <PaletteGrid />
 
     <!-- Export Options -->
     <div class="space-y-3">
