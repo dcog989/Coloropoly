@@ -107,14 +107,14 @@ let displayRatio = $derived(Math.floor(currentWcag * 10) / 10);
 const getApcaRating = (score: number) => {
   if (score >= 90) return "Excellent for all text.";
   if (score >= 75) return "Good for all text.";
-  if (score >= 60) return "OK for large text.";
-  if (score >= 45) return "OK for large headlines only.";
-  if (score >= 30) return "For spot or disabled text only.";
+  if (score >= 60) return "Good for large text only.";
+  if (score >= 45) return "Good for large headlines only.";
+  if (score >= 30) return "Good for spot or disabled text only.";
   return "Fails for all text.";
 };
 
 const getWcagRating = (score: string) => {
-  if (score === "AAA") return "Good for all text.";
+  if (score === "AAA") return "Excellent for all text.";
   if (score === "AA") return "Good for normal and large text.";
   if (score === "AA large") return "Good for large text only.";
   return "Fails for all text.";
